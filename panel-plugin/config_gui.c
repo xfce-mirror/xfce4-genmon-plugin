@@ -30,22 +30,6 @@
 #define COPYVAL(var, field) ((var)->field = field)
 
 
-/**** GUI initially created using glade-2 ****/
-
-/* Use the gtk_button_new_with_mnemonic() function for text-based
-   push buttons */
-/* Use "#define gtk_button_new_with_mnemonic(x) gtk_button_new()"
-   for color-filled buttons */
-
-#define gtk_button_new_with_mnemonic(x) gtk_button_new ()
-
-#define GLADE_HOOKUP_OBJECT(component, widget, name) \
-    g_object_set_data_full (G_OBJECT (component), name, \
-                            gtk_widget_ref (widget), (GDestroyNotify) gtk_widget_unref)
-
-#define GLADE_HOOKUP_OBJECT_NO_REF(component, widget, name) \
-    g_object_set_data (G_OBJECT (component), name, widget)
-
 int
 genmon_CreateConfigGUI (GtkWidget *vbox1,
                         struct gui_t *p_poGUI)
@@ -62,7 +46,6 @@ genmon_CreateConfigGUI (GtkWidget *vbox1,
     GtkWidget *wTF_Title;
     GtkWidget *wTB_SingleRow;
     GtkWidget *label3;
-    GtkWidget *hseparator10;
     GtkWidget *wPB_Font;
 
     table1 = gtk_grid_new ();
@@ -142,12 +125,6 @@ genmon_CreateConfigGUI (GtkWidget *vbox1,
     gtk_widget_show (wPB_Font);
     gtk_grid_attach (GTK_GRID (table1), wPB_Font, 0, 4, 3, 1);
     gtk_widget_set_tooltip_text (wPB_Font, _("Press to change font..."));
-
-    hseparator10 = gtk_separator_new (GTK_ORIENTATION_HORIZONTAL);
-    gtk_widget_set_margin_top (GTK_WIDGET (hseparator10), 6);
-    gtk_widget_set_margin_bottom (GTK_WIDGET (hseparator10), 0);
-    gtk_widget_show (hseparator10);
-    gtk_grid_attach (GTK_GRID (table1), hseparator10, 0, 4, 3, 1);
 
     if (p_poGUI)
     {
