@@ -40,6 +40,13 @@
 #define PLUGIN_NAME "GenMon"
 #define BORDER 2
 
+/* make bar padding consistent */
+#define DEFAULT_CSS \
+    "progressbar.horizontal trough { min-height: 4px; }" \
+    "progressbar.horizontal progress { min-height: 4px; }" \
+    "progressbar.vertical trough { min-width: 4px; }" \
+    "progressbar.vertical progress { min-width: 4px; }"
+
 typedef struct param_t
 {
     /* Configurable parameters */
@@ -180,7 +187,6 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     char *begin;
     char *end;
     int newVersion = 0;
-
     gchar *css;
 
     poMonitor->iconused = 0;
@@ -383,79 +389,12 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     if (begin && end && begin < end)
     {
         css = g_strndup (begin + 5, end - begin - 5);
-        gtk_css_provider_load_from_data (poMonitor->cssProvider, css, strlen (css), NULL);
-
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wImage))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wButton))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wImgButton))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValue))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValButton))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wBar))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+        gtk_css_provider_load_from_data (poMonitor->cssProvider, css, -1, NULL);
         g_free (css);
         newVersion = 1;
     }
     else
-    {
-        css = g_strdup_printf ("\
-        progressbar.horizontal trough { min-height: 4px; }\
-        progressbar.horizontal progress { min-height: 4px; }\
-        progressbar.vertical trough { min-width: 4px; }\
-        progressbar.vertical progress { min-width: 4px; }");
-
-        gtk_css_provider_load_from_data (poMonitor->cssProvider, css, strlen (css), NULL);
-
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wImage))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wButton))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wImgButton))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValue))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValButton))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wBar))),
-            GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        g_free (css);
-    }
+        gtk_css_provider_load_from_data (poMonitor->cssProvider, DEFAULT_CSS, -1, NULL);
 
     if (newVersion == 0)
     {
@@ -509,7 +448,6 @@ genmon_create_control (XfcePanelPlugin *plugin)
     GtkSettings *settings;
 
     GtkStyleContext *context;
-    gchar *css;
 
     poPlugin = g_new (genmon_t, 1);
     memset (poPlugin, 0, sizeof (genmon_t));
@@ -644,15 +582,9 @@ genmon_create_control (XfcePanelPlugin *plugin)
         gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poMonitor->wBar), FALSE);
     }
 
-    /* make widget padding consistent */
-    css = g_strdup_printf ("\
-        progressbar.horizontal trough { min-height: 4px; }\
-        progressbar.horizontal progress { min-height: 4px; }\
-        progressbar.vertical trough { min-width: 4px; }\
-        progressbar.vertical progress { min-width: 4px; }");
-
+    /* Load script-supplied CSS (or default) only once */
     poMonitor->cssProvider = gtk_css_provider_new ();
-    gtk_css_provider_load_from_data (poMonitor->cssProvider, css, strlen (css), NULL);
+    gtk_css_provider_load_from_data (poMonitor->cssProvider, DEFAULT_CSS, -1, NULL);
 
     gtk_style_context_add_provider (
         GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
@@ -682,8 +614,6 @@ genmon_create_control (XfcePanelPlugin *plugin)
         GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wBar))),
         GTK_STYLE_PROVIDER (poMonitor->cssProvider),
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-
-    g_free (css);
 
     return poPlugin;
 } /* genmon_create_control() */
