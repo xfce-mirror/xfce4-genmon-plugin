@@ -78,6 +78,7 @@ typedef struct monitor_t
     GtkWidget *wButton;
     GtkWidget *wImgButton;
     GtkCssProvider *cssProvider;
+    GtkCssProvider *fontProvider;
     char *onClickCmd;
     char *onValClickCmd;
     int iconused;
@@ -246,6 +247,7 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
         poMonitor->iconused = 1;
 
         /* Get the icon name */
+        g_free (poMonitor->iconName);
         poMonitor->iconName = g_strndup (begin + 6, end - begin - 6);
 
         size = xfce_panel_plugin_get_size (p_poPlugin->plugin) / xfce_panel_plugin_get_nrows (p_poPlugin->plugin);
@@ -702,6 +704,10 @@ genmon_free (XfcePanelPlugin *plugin, genmon_t *poPlugin)
     g_free (poPlugin->oConf.oParam.acFont);
     g_free (poPlugin->oConf.oParam.acFonttmp);
     g_free (poPlugin->oMonitor.onClickCmd);
+    g_free (poPlugin->oMonitor.onValClickCmd);
+    g_free (poPlugin->oMonitor.iconName);
+    g_clear_object (&poPlugin->oMonitor.cssProvider);
+    g_clear_object (&poPlugin->oMonitor.fontProvider);
     g_free (poPlugin->acValue);
     g_free (poPlugin);
     xfconf_shutdown ();
@@ -717,7 +723,6 @@ SetMonitorFont (void *p_pvPlugin)
     struct monitor_t *poMonitor = &(poPlugin->oMonitor);
     struct param_t *poConf = &(poPlugin->oConf.oParam);
 
-    GtkCssProvider *css_provider;
     gchar *css;
     PangoFontDescription *font;
     font = pango_font_description_from_string (poConf->acFont);
@@ -735,20 +740,23 @@ SetMonitorFont (void *p_pvPlugin)
 
     DBG ("\n");
 
-    css_provider = gtk_css_provider_new ();
-    gtk_css_provider_load_from_data (css_provider, css, strlen (css), NULL);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
-        GTK_STYLE_PROVIDER (css_provider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValue))),
-        GTK_STYLE_PROVIDER (css_provider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValButtonLabel))),
-        GTK_STYLE_PROVIDER (css_provider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    if (!poMonitor->fontProvider)
+    {
+        poMonitor->fontProvider = gtk_css_provider_new ();
+        gtk_style_context_add_provider (
+            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
+            GTK_STYLE_PROVIDER (poMonitor->fontProvider),
+            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+        gtk_style_context_add_provider (
+            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValue))),
+            GTK_STYLE_PROVIDER (poMonitor->fontProvider),
+            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+        gtk_style_context_add_provider (
+            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValButtonLabel))),
+            GTK_STYLE_PROVIDER (poMonitor->fontProvider),
+            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    }
+    gtk_css_provider_load_from_data (poMonitor->fontProvider, css, strlen (css), NULL);
     g_free (css);
 
     return (0);
@@ -1137,7 +1145,9 @@ genmon_dialog_response (GtkWidget *dlg, int response, genmon_t *genmon)
     }
     else
     {
+        g_free (poConf->acFonttmp);
         poConf->acFonttmp = g_strdup (poConf->acFont);
+        g_free (poConf->acFiletmp);
         poConf->acFiletmp = g_strdup (poConf->acCmd);
         poConf->fTitleDisplayedtmp = poConf->fTitleDisplayed;
         poConf->iPeriod_mstmp = poConf->iPeriod_ms;
