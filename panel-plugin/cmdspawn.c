@@ -70,10 +70,13 @@ ReadChunk (int fd, GString *buf)
 
 /**********************************************************************/
 char *
-genmon_Spawn (char **argv, int wait)
+genmon_Spawn (char **argv, int *wait_status, GError **error)
 /**********************************************************************/
-/* Spawn a command and capture its output from stdout or stderr */
+/* Spawn a command, wait for it and capture its output from stdout or stderr */
 /* Return allocated string on success, otherwise NULL */
+/* NULL with error set: the command could not be run or waited for */
+/* NULL with error unset: the command printed nothing */
+/* wait_status (may be NULL) receives the waitpid() status once reaped */
 {
     enum
     {
@@ -99,6 +102,7 @@ genmon_Spawn (char **argv, int wait)
 
     if (!(*argv))
     {
+        g_set_error_literal (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FAILED, g_strerror (EINVAL));
         fprintf (stderr, "Spawn() error: No parameters passed!\n");
         return (NULL);
     }
@@ -106,6 +110,9 @@ genmon_Spawn (char **argv, int wait)
     {
         if (pipe (aaiPipe[i]) == -1)
         {
+            g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FAILED,
+                         _("Failed to create pipe for communicating with child process (%s)"),
+                         g_strerror (errno));
             perror ("pipe()");
             for (j = 0; j < i; j++)
             {
@@ -119,6 +126,8 @@ genmon_Spawn (char **argv, int wait)
     switch (pid = fork ())
     {
         case -1:
+            g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FORK,
+                         _("Failed to fork (%s)"), g_strerror (errno));
             perror ("fork()");
             for (i = 0; i < OUT_ERR; i++)
                 for (j = 0; j < RD_WR; j++)
@@ -150,63 +159,69 @@ genmon_Spawn (char **argv, int wait)
     for (i = 0; i < OUT_ERR; i++)
         close (aaiPipe[i][WR]); /* close write end of pipes in parent */
 
-    /* Wait for child completion */
-    if (wait == 1)
+    /* Drain both pipes until EOF *before* reaping the child */
+    for (i = 0; i < OUT_ERR; i++)
     {
-        /* Drain both pipes until EOF *before* reaping the child: a child
-           writing more than a pipe buffer would otherwise block forever
-           while we block in waitpid() */
-        for (i = 0; i < OUT_ERR; i++)
-        {
-            aoBuf[i] = g_string_new (NULL);
-            aoPoll[i].fd = aaiPipe[i][RD];
-            aoPoll[i].events = POLLIN;
-        }
-        nOpen = OUT_ERR;
-        while (nOpen > 0)
-        {
-            if (poll (aoPoll, OUT_ERR, -1) == -1)
-            {
-                if (errno == EINTR)
-                    continue;
-                perror ("poll()");
-                break;
-            }
-            for (i = 0; i < OUT_ERR; i++)
-            {
-                if (aoPoll[i].fd < 0 || aoPoll[i].revents == 0)
-                    continue;
-                if (!ReadChunk (aoPoll[i].fd, aoBuf[i]))
-                {
-                    aoPoll[i].fd = -1; /* ignored by poll() from now on */
-                    nOpen--;
-                }
-            }
-        }
-        while (waitpid (pid, NULL, 0) == -1 && errno == EINTR)
-            ;
-
-        /* Prefer stdout; fall back to stderr; NULL if both are empty */
-        for (i = 0; i < OUT_ERR; i++)
-            if (aoBuf[i]->len > 0)
-                break;
-        if (i < OUT_ERR)
-        {
-            /* Remove trailing carriage return if any */
-            len = aoBuf[i]->len;
-            if (aoBuf[i]->str[len - 1] == '\n')
-                g_string_truncate (aoBuf[i], len - 1);
-            str = g_string_free (aoBuf[i], FALSE);
-            aoBuf[i] = NULL;
-        }
-        for (i = 0; i < OUT_ERR; i++)
-            if (aoBuf[i])
-                g_string_free (aoBuf[i], TRUE);
+        aoBuf[i] = g_string_new (NULL);
+        aoPoll[i].fd = aaiPipe[i][RD];
+        aoPoll[i].events = POLLIN;
     }
-
-    /* Close read end of pipes */
+    nOpen = OUT_ERR;
+    while (nOpen > 0)
+    {
+        if (poll (aoPoll, OUT_ERR, -1) == -1)
+        {
+            if (errno == EINTR)
+                continue;
+            g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_READ,
+                         _("Failed to read from child pipe (%s)"), g_strerror (errno));
+            perror ("poll()");
+            break;
+        }
+        for (i = 0; i < OUT_ERR; i++)
+        {
+            if (aoPoll[i].fd < 0 || aoPoll[i].revents == 0)
+                continue;
+            if (!ReadChunk (aoPoll[i].fd, aoBuf[i]))
+            {
+                aoPoll[i].fd = -1; /* ignored by poll() from now on */
+                nOpen--;
+            }
+        }
+    }
+    /* Close read end of pipes. Done before waiting so that, if reading
+       stopped early, a child still writing gets EPIPE instead of blocking */
     for (i = 0; i < OUT_ERR; i++)
         close (aaiPipe[i][RD]);
+
+    /* Wait for child completion */
+    while (waitpid (pid, wait_status, 0) == -1)
+    {
+        if (errno == EINTR)
+            continue;
+        if (error && !*error)
+            g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FAILED,
+                         _("Unexpected error in waitpid() (%s)"), g_strerror (errno));
+        perror ("waitpid()");
+        break;
+    }
+
+    /* Prefer stdout; fall back to stderr; NULL if both are empty or on error */
+    for (i = 0; i < OUT_ERR; i++)
+        if (aoBuf[i]->len > 0)
+            break;
+    if (i < OUT_ERR && !(error && *error))
+    {
+        /* Remove trailing carriage return if any */
+        len = aoBuf[i]->len;
+        if (aoBuf[i]->str[len - 1] == '\n')
+            g_string_truncate (aoBuf[i], len - 1);
+        str = g_string_free (aoBuf[i], FALSE);
+        aoBuf[i] = NULL;
+    }
+    for (i = 0; i < OUT_ERR; i++)
+        if (aoBuf[i])
+            g_string_free (aoBuf[i], TRUE);
 
     return (str);
 } // Spawn()
@@ -214,32 +229,32 @@ genmon_Spawn (char **argv, int wait)
 
 /**********************************************************************/
 char *
-genmon_SpawnCmd (const char *p_pcCmdLine, int wait)
+genmon_SpawnCmd (const char *p_pcCmdLine, int *wait_status, GError **error)
 /**********************************************************************/
 /* Parse a command line, spawn the command, and capture its output from stdout or stderr */
 /* Return allocated string on success, otherwise NULL */
 {
     char **argv;
     int argc;
-    GError *error = NULL;
+    GError *parse_error = NULL;
     char *str;
 
     /* Split the commandline into an argv array */
-    if (!g_shell_parse_argv (p_pcCmdLine, &argc, &argv, &error))
+    if (!g_shell_parse_argv (p_pcCmdLine, &argc, &argv, &parse_error))
     {
         char *first = g_strdup_printf (_("Error in command \"%s\""), p_pcCmdLine);
 
         xfce_message_dialog (NULL, _("Xfce Panel"),
-                             "dialog-error", first, error->message,
+                             "dialog-error", first, parse_error->message,
                              "gtk-close", GTK_RESPONSE_OK, NULL);
 
-        g_error_free (error);
+        g_propagate_error (error, parse_error);
         g_free (first);
         return (NULL);
     }
 
     /* Spawn the command and free allocated memory */
-    str = genmon_Spawn (argv, wait);
+    str = genmon_Spawn (argv, wait_status, error);
     g_strfreev (argv);
 
     return (str);
