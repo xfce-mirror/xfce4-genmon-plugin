@@ -39,6 +39,7 @@
 
 #define PLUGIN_NAME "GenMon"
 #define BORDER 2
+#define ERROR_TEXT "error"
 
 /* make bar padding consistent */
 #define DEFAULT_CSS \
@@ -199,9 +200,12 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     else
         p_poPlugin->acValue = NULL;
 
-    /* If the command fails, display XXX */
-    if (!p_poPlugin->acValue)
-        p_poPlugin->acValue = g_strdup ("XXX");
+    /* If the command fails or outputs nothing, display ERROR_TEXT */
+    if (!p_poPlugin->acValue || !p_poPlugin->acValue[0])
+    {
+        g_free (p_poPlugin->acValue);
+        p_poPlugin->acValue = g_strdup (ERROR_TEXT);
+    }
 
     /* Test if the result is an Image */
     begin = strstr (p_poPlugin->acValue, "<img>");
