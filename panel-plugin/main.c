@@ -884,13 +884,11 @@ SetPeriod (GtkWidget *p_wSc, void *p_pvPlugin)
 {
     struct genmon_t *poPlugin = (genmon_t *) p_pvPlugin;
     struct param_t *poConf = &(poPlugin->oConf.oParam);
-    float r;
 
     TRACE ("SetPeriod()\n");
     DBG ("\n");
 
-    r = gtk_spin_button_get_value (GTK_SPIN_BUTTON (p_wSc));
-    poConf->iPeriod_mstmp = (r * 1000);
+    poConf->iPeriod_mstmp = (guint32) (gtk_spin_button_get_value (GTK_SPIN_BUTTON (p_wSc)) * 1000 + 0.5);
 } /* SetPeriod() */
 
 /**************************************************************/
