@@ -4,6 +4,8 @@ plugin_sources = [
   'config_gui.c',
   'config_gui.h',
   'main.c',
+  'output_parser.c',
+  'output_parser.h',
   xfce_revision_h,
 ]
 
