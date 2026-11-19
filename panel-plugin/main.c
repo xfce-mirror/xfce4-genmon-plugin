@@ -256,6 +256,14 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
     poRun->printed = p_poPlugin->acValue && p_poPlugin->acValue[0];
 
+    /* create a genmon_failed style class for failed runs of the command */
+    if (poRun->failure)
+        gtk_style_context_add_class (gtk_widget_get_style_context (poMonitor->wBox),
+                                     "genmon_failed");
+    else
+        gtk_style_context_remove_class (gtk_widget_get_style_context (poMonitor->wBox),
+                                        "genmon_failed");
+
     /* If the command fails or outputs nothing, display ERROR_TEXT */
     if (!p_poPlugin->acValue || !p_poPlugin->acValue[0])
     {
