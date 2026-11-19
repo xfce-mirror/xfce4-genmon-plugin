@@ -35,6 +35,7 @@
 #include "cmdspawn.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <libxfce4ui/libxfce4ui.h>
 #include <memory.h>
 #include <poll.h>
@@ -67,6 +68,52 @@ ReadChunk (int fd, GString *buf)
     return TRUE;
 } // ReadChunk()
 
+/**********************************************************************/
+static void
+SetExecError (GError **error, const char *cmd, int err)
+/**********************************************************************/
+/* Report that command and child's errno that could not be executed */
+{
+    GSpawnError code;
+
+    switch (err)
+    {
+        case ENOENT:
+            code = G_SPAWN_ERROR_NOENT;
+            break;
+        case EACCES:
+            code = G_SPAWN_ERROR_ACCES;
+            break;
+        case ENOEXEC:
+            code = G_SPAWN_ERROR_NOEXEC;
+            break;
+        case ENOTDIR:
+            code = G_SPAWN_ERROR_NOTDIR;
+            break;
+        case ENOMEM:
+            code = G_SPAWN_ERROR_NOMEM;
+            break;
+        default:
+            code = G_SPAWN_ERROR_FAILED;
+            break;
+    }
+    g_set_error (error, G_SPAWN_ERROR, code,
+                 _("Failed to execute child process \"%s\" (%s)"), cmd, g_strerror (err));
+} // SetExecError()
+
+/**********************************************************************/
+static void
+ReportErrno (int fd)
+/**********************************************************************/
+/* Child: send errno to the parent through the exec-status pipe */
+{
+    int err = errno;
+    ssize_t n;
+
+    do
+        n = write (fd, &err, sizeof (err));
+    while (n == -1 && errno == EINTR);
+} // ReportErrno()
 
 /**********************************************************************/
 char *
@@ -92,6 +139,9 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
     };
 
     int aaiPipe[OUT_ERR][RD_WR];
+    int aiExec[RD_WR]; /* the child reports a failed exec through it */
+    int iExecErr;
+    ssize_t n;
     pid_t pid;
     struct pollfd aoPoll[OUT_ERR];
     GString *aoBuf[OUT_ERR];
@@ -122,6 +172,21 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
             return NULL;
         }
     }
+    /* Close-on-exec: a successful exec closes the write end, so the parent
+       reads end-of-file; a failed one sends errno first */
+    if (pipe (aiExec) == -1
+        || fcntl (aiExec[RD], F_SETFD, FD_CLOEXEC) == -1
+        || fcntl (aiExec[WR], F_SETFD, FD_CLOEXEC) == -1)
+    {
+        g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FAILED,
+                     _("Failed to create pipe for communicating with child process (%s)"),
+                     g_strerror (errno));
+        perror ("pipe()");
+        for (i = 0; i < OUT_ERR; i++)
+            for (j = 0; j < RD_WR; j++)
+                close (aaiPipe[i][j]);
+        return NULL;
+    }
 
     switch (pid = fork ())
     {
@@ -132,6 +197,8 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
             for (i = 0; i < OUT_ERR; i++)
                 for (j = 0; j < RD_WR; j++)
                     close (aaiPipe[i][j]);
+            close (aiExec[RD]);
+            close (aiExec[WR]);
             return (NULL);
         case 0:
             /* Redirect stdout/stderr to associated pipe's write-ends */
@@ -140,7 +207,7 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
                 j = i + 1; // stdout/stderr file descriptor
                 if (dup2 (aaiPipe[i][WR], j) != j)
                 {
-                    perror ("dup2()");
+                    ReportErrno (aiExec[WR]);
                     _exit (127);
                 }
             /* Don't leak the pipe descriptors to the command or to
@@ -152,12 +219,22 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
             }
             /* Execute the given command */
             execvp (argv[0], argv);
-            perror (argv[0]);
+            ReportErrno (aiExec[WR]);
             _exit (127);
     }
 
     for (i = 0; i < OUT_ERR; i++)
         close (aaiPipe[i][WR]); /* close write end of pipes in parent */
+
+    /* If exec succeeds, return as soon as it has so to not block on the 
+       output pipes */
+    close (aiExec[WR]);
+    do
+        n = read (aiExec[RD], &iExecErr, sizeof (iExecErr));
+    while (n == -1 && errno == EINTR);
+    close (aiExec[RD]);
+    if (n == sizeof (iExecErr))
+        SetExecError (error, argv[0], iExecErr);
 
     /* Drain both pipes until EOF *before* reaping the child */
     for (i = 0; i < OUT_ERR; i++)
