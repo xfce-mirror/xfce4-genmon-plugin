@@ -28,7 +28,7 @@ typedef enum
     GENMON_ELEMENT_TXT, /* <txt>  clicked via <txtclick> */
     GENMON_ELEMENT_IMG, /* <img>  clicked via <click> */
     GENMON_ELEMENT_ICON, /* <icon> clicked via <iconclick> */
-    GENMON_ELEMENT_BAR, /* <bar> */
+    GENMON_ELEMENT_BAR, /* <bar>  clicked via <barclick> */
     GENMON_N_ELEMENT_TYPES
 } GenmonElementType;
 

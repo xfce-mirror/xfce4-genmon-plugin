@@ -44,6 +44,8 @@ typedef struct
     GtkWidget *wValButton; /* clickable <txt> */
     GtkWidget *wValButtonLabel; /* label inside wValButton */
     GtkWidget *wBar; /* <bar> */
+    GtkWidget *wBarButton; /* clickable <bar> */
+    GtkWidget *wBarButtonBar; /* bar inside wBarButton */
     gboolean fIcon; /* showing an <icon>: follows the panel icon size */
     gchar *iconName;
     gchar *onClickCmd;
@@ -109,23 +111,28 @@ ApplyGeometry (GenmonSlots *poSlots, Slot *poSlot)
     XfcePanelPluginMode mode = xfce_panel_plugin_get_mode (plugin);
     gint size = xfce_panel_plugin_get_size (plugin);
     gint angle = (mode == XFCE_PANEL_PLUGIN_MODE_VERTICAL) ? -90 : 0;
+    GtkWidget *bars[] = { poSlot->wBar, poSlot->wBarButtonBar };
     gint icon_size;
+    guint i;
 
     gtk_label_set_angle (GTK_LABEL (poSlot->wValue), angle);
     gtk_label_set_angle (GTK_LABEL (poSlot->wValButtonLabel), angle);
 
     /* bars run across the panel, spanning its thickness */
-    if (mode == XFCE_PANEL_PLUGIN_MODE_HORIZONTAL)
+    for (i = 0; i < G_N_ELEMENTS (bars); i++)
     {
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poSlot->wBar), GTK_ORIENTATION_VERTICAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poSlot->wBar), TRUE);
-        gtk_widget_set_size_request (poSlot->wBar, 8, size > BORDER ? size - BORDER * 2 : -1);
-    }
-    else
-    {
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poSlot->wBar), GTK_ORIENTATION_HORIZONTAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poSlot->wBar), FALSE);
-        gtk_widget_set_size_request (poSlot->wBar, size > BORDER ? size - BORDER * 2 : -1, 8);
+        if (mode == XFCE_PANEL_PLUGIN_MODE_HORIZONTAL)
+        {
+            gtk_orientable_set_orientation (GTK_ORIENTABLE (bars[i]), GTK_ORIENTATION_VERTICAL);
+            gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (bars[i]), TRUE);
+            gtk_widget_set_size_request (bars[i], 8, size > BORDER ? size - BORDER * 2 : -1);
+        }
+        else
+        {
+            gtk_orientable_set_orientation (GTK_ORIENTABLE (bars[i]), GTK_ORIENTATION_HORIZONTAL);
+            gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (bars[i]), FALSE);
+            gtk_widget_set_size_request (bars[i], size > BORDER ? size - BORDER * 2 : -1, 8);
+        }
     }
 
     if (poSlot->fIcon)
@@ -177,6 +184,12 @@ NewSlot (GenmonSlots *poSlots)
     poSlot->wBar = gtk_progress_bar_new ();
     AddClassAndProvider (poSlot->wBar, "genmon_progressbar", poSlots->cssProvider);
     gtk_box_pack_start (box, poSlot->wBar, FALSE, FALSE, 0);
+
+    poSlot->wBarButtonBar = gtk_progress_bar_new ();
+    AddClassAndProvider (poSlot->wBarButtonBar, "genmon_progressbar", poSlots->cssProvider);
+    gtk_widget_show (poSlot->wBarButtonBar);
+    poSlot->wBarButton = NewButton (poSlots, poSlot, poSlot->wBarButtonBar, "genmon_barbutton");
+    gtk_box_pack_start (box, poSlot->wBarButton, FALSE, FALSE, 0);
 
     ApplyGeometry (poSlots, poSlot);
     return poSlot;
@@ -243,6 +256,7 @@ ShowElement (GenmonSlots *poSlots, Slot *poSlot, const GenmonElement *poElement,
                 fBar = TRUE;
                 value = CLAMP (atoi (poElement->value), 0, 100);
                 gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (poSlot->wBar), (float) value / 100.0);
+                gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (poSlot->wBarButtonBar), (float) value / 100.0);
                 break;
 
             default:
@@ -256,7 +270,8 @@ ShowElement (GenmonSlots *poSlots, Slot *poSlot, const GenmonElement *poElement,
     gtk_widget_set_visible (poSlot->wButton, fImage && fClick);
     gtk_widget_set_visible (poSlot->wValue, fText && !fClick);
     gtk_widget_set_visible (poSlot->wValButton, fText && fClick);
-    gtk_widget_set_visible (poSlot->wBar, fBar);
+    gtk_widget_set_visible (poSlot->wBar, fBar && !fClick);
+    gtk_widget_set_visible (poSlot->wBarButton, fBar && fClick);
 }
 
 /**************************************************************/

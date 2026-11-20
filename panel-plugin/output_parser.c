@@ -46,6 +46,7 @@ static const TagDef tags[] = {
     { "<txtclick>", "</txtclick>", TAG_CLICK, GENMON_ELEMENT_TXT },
     { "<click>", "</click>", TAG_CLICK, GENMON_ELEMENT_IMG },
     { "<iconclick>", "</iconclick>", TAG_CLICK, GENMON_ELEMENT_ICON },
+    { "<barclick>", "</barclick>", TAG_CLICK, GENMON_ELEMENT_BAR },
     { "<tool>", "</tool>", TAG_TOOL, 0 },
     { "<css>", "</css>", TAG_CSS, 0 },
 };

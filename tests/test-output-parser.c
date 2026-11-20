@@ -112,6 +112,15 @@ test_click_pairing (void)
     assert_el (o, 1, GENMON_ELEMENT_ICON, "y", "i1");
     assert_el (o, 2, GENMON_ELEMENT_TXT, "z", "t2");
     genmon_output_free (o);
+
+    /* <barclick> pairs with <bar> the same way */
+    o = genmon_output_parse ("<bar>1</bar><barclick>b1</barclick><txt>t</txt><bar>2</bar>"
+                             "<barclick>b2</barclick>",
+                             TEST_MAX_ELEMENTS);
+    assert_el (o, 0, GENMON_ELEMENT_BAR, "1", "b1");
+    assert_el (o, 1, GENMON_ELEMENT_TXT, "t", NULL);
+    assert_el (o, 2, GENMON_ELEMENT_BAR, "2", "b2");
+    genmon_output_free (o);
 }
 
 static void
