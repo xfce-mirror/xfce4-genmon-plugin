@@ -27,6 +27,7 @@
 
 #include "cmdspawn.h"
 #include "config_gui.h"
+#include "output_parser.h"
 
 #include <gtk/gtk.h>
 #include <libxfce4panel/libxfce4panel.h>
@@ -231,11 +232,11 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     struct param_t *poConf = &(p_poPlugin->oConf.oParam);
     struct monitor_t *poMonitor = &(p_poPlugin->oMonitor);
     struct run_t *poRun = &(p_poPlugin->oRun);
-    char *begin;
-    char *end;
     int status;
-    int newVersion = 0;
-    gchar *css;
+    GenmonOutput *poOutput;
+    GenmonElement *apoFirst[GENMON_N_ELEMENT_TYPES] = { NULL };
+    GenmonElement *poElement;
+    guint i;
 
     poMonitor->iconused = 0;
 
@@ -271,25 +272,28 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
         p_poPlugin->acValue = g_strdup (ERROR_TEXT);
     }
 
+    /* Only the first element of each type is shown for now */
+    poOutput = genmon_output_parse (p_poPlugin->acValue, G_MAXUINT);
+    for (i = 0; i < poOutput->elements->len; i++)
+    {
+        poElement = g_ptr_array_index (poOutput->elements, i);
+        if (!apoFirst[poElement->type])
+            apoFirst[poElement->type] = poElement;
+    }
+
     /* Test if the result is an Image */
-    begin = strstr (p_poPlugin->acValue, "<img>");
-    end = strstr (p_poPlugin->acValue, "</img>");
-    if (begin && end && begin < end)
+    if ((poElement = apoFirst[GENMON_ELEMENT_IMG]) != NULL)
     {
         /* Get the image path */
-        char *buf = g_strndup (begin + 5, end - begin - 5);
-        gtk_image_set_from_file (GTK_IMAGE (poMonitor->wImage), buf);
-        gtk_image_set_from_file (GTK_IMAGE (poMonitor->wImgButton), buf);
-        g_free (buf);
+        gtk_image_set_from_file (GTK_IMAGE (poMonitor->wImage), poElement->value);
+        gtk_image_set_from_file (GTK_IMAGE (poMonitor->wImgButton), poElement->value);
 
         /* Test if the result has a clickable Image (button) */
-        begin = strstr (p_poPlugin->acValue, "<click>");
-        end = strstr (p_poPlugin->acValue, "</click>");
-        if (begin && end && begin < end)
+        if (poElement->click)
         {
             /* Get the command path */
             g_free (poMonitor->onClickCmd);
-            poMonitor->onClickCmd = g_strndup (begin + 7, end - begin - 7);
+            poMonitor->onClickCmd = g_strdup (poElement->click);
 
             gtk_widget_show (poMonitor->wButton);
             gtk_widget_show (poMonitor->wImgButton);
@@ -301,8 +305,6 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
             gtk_widget_hide (poMonitor->wImgButton);
             gtk_widget_show (poMonitor->wImage);
         }
-
-        newVersion = 1;
     }
     else
     {
@@ -312,9 +314,7 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     }
 
     /* Test if the result is an Icon */
-    begin = strstr (p_poPlugin->acValue, "<icon>");
-    end = strstr (p_poPlugin->acValue, "</icon>");
-    if (begin && end && begin < end)
+    if ((poElement = apoFirst[GENMON_ELEMENT_ICON]) != NULL)
     {
         gint size;
         gint icon_size;
@@ -322,7 +322,7 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
         /* Get the icon name */
         g_free (poMonitor->iconName);
-        poMonitor->iconName = g_strndup (begin + 6, end - begin - 6);
+        poMonitor->iconName = g_strdup (poElement->value);
 
         size = xfce_panel_plugin_get_size (p_poPlugin->plugin) / xfce_panel_plugin_get_nrows (p_poPlugin->plugin);
         gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wButton), size, size);
@@ -335,13 +335,11 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
         gtk_image_set_pixel_size (GTK_IMAGE (poMonitor->wImgButton), icon_size);
 
         /* Test if the result has a clickable Icon (button) */
-        begin = strstr (p_poPlugin->acValue, "<iconclick>");
-        end = strstr (p_poPlugin->acValue, "</iconclick>");
-        if (begin && end && begin < end)
+        if (poElement->click)
         {
             /* Get the command path */
             g_free (poMonitor->onClickCmd);
-            poMonitor->onClickCmd = g_strndup (begin + 11, end - begin - 11);
+            poMonitor->onClickCmd = g_strdup (poElement->click);
 
             gtk_widget_show (poMonitor->wButton);
             gtk_widget_show (poMonitor->wImgButton);
@@ -353,26 +351,18 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
             gtk_widget_hide (poMonitor->wImgButton);
             gtk_widget_show (poMonitor->wImage);
         }
-
-        newVersion = 1;
     }
 
     /* Test if the result is a Text */
-    begin = strstr (p_poPlugin->acValue, "<txt>");
-    end = strstr (p_poPlugin->acValue, "</txt>");
-    if (begin && end && begin < end)
+    if ((poElement = apoFirst[GENMON_ELEMENT_TXT]) != NULL && !poOutput->plain)
     {
         /* Get the text */
-        char *raw = g_strndup (begin + 5, end - begin - 5);
-        char *buf = escape_ampersand (raw);
-        g_free (raw);
+        char *buf = escape_ampersand (poElement->value);
         gtk_label_set_markup (GTK_LABEL (poMonitor->wValue), buf);
         gtk_label_set_justify (GTK_LABEL (poMonitor->wValue), GTK_JUSTIFY_CENTER);
 
         /* Test if the result has a clickable Value (button) */
-        begin = strstr (p_poPlugin->acValue, "<txtclick>");
-        end = strstr (p_poPlugin->acValue, "</txtclick>");
-        if (begin && end && begin < end)
+        if (poElement->click)
         {
             /* Add the text to the button label too*/
             gtk_label_set_markup (GTK_LABEL (poMonitor->wValButtonLabel), buf);
@@ -380,7 +370,7 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
             /* Get the command path */
             g_free (poMonitor->onValClickCmd);
-            poMonitor->onValClickCmd = g_strndup (begin + 10, end - begin - 10);
+            poMonitor->onValClickCmd = g_strdup (poElement->click);
 
             gtk_widget_show (poMonitor->wValButton);
             gtk_widget_show (poMonitor->wValButtonLabel);
@@ -393,7 +383,6 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
             gtk_widget_show (poMonitor->wValue);
         }
 
-        newVersion = 1;
         g_free (buf);
     }
     else
@@ -404,17 +393,9 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     }
 
     /* Test if the result is a Bar */
-    begin = strstr (p_poPlugin->acValue, "<bar>");
-    end = strstr (p_poPlugin->acValue, "</bar>");
-    if (begin && end && begin < end)
+    if ((poElement = apoFirst[GENMON_ELEMENT_BAR]) != NULL)
     {
-        char *buf;
-        int value;
-
-        /* Get the text */
-        buf = g_strndup (begin + 5, end - begin - 5);
-        value = atoi (buf);
-        g_free (buf);
+        int value = atoi (poElement->value);
 
         if (value < 0)
             value = 0;
@@ -423,8 +404,6 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
         gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (poMonitor->wBar), (float) value / 100.0);
         gtk_widget_show (poMonitor->wBar);
-
-        newVersion = 1;
     }
     else
         gtk_widget_hide (poMonitor->wBar);
@@ -432,36 +411,23 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
     /* Test if a ToolTip is given, otherwise describe the last run with callback */
     g_clear_pointer (&poMonitor->tooltipMarkup, g_free);
-    begin = strstr (p_poPlugin->acValue, "<tool>");
-    end = strstr (p_poPlugin->acValue, "</tool>");
-    if (begin && end && begin < end)
-    {
-        char *acRaw = g_strndup (begin + 6, end - begin - 6);
-        poMonitor->tooltipMarkup = escape_ampersand (acRaw);
-        g_free (acRaw);
-        newVersion = 1;
-    }
+    if (poOutput->tool)
+        poMonitor->tooltipMarkup = escape_ampersand (poOutput->tool);
     gtk_widget_trigger_tooltip_query (poMonitor->wEventBox);
 
     /* Test if CSS is given */
-    begin = strstr (p_poPlugin->acValue, "<css>");
-    end = strstr (p_poPlugin->acValue, "</css>");
-    if (begin && end && begin < end)
-    {
-        css = g_strndup (begin + 5, end - begin - 5);
-        gtk_css_provider_load_from_data (poMonitor->cssProvider, css, -1, NULL);
-        g_free (css);
-        newVersion = 1;
-    }
+    if (poOutput->css)
+        gtk_css_provider_load_from_data (poMonitor->cssProvider, poOutput->css, -1, NULL);
     else
         gtk_css_provider_load_from_data (poMonitor->cssProvider, DEFAULT_CSS, -1, NULL);
 
-    if (newVersion == 0)
+    if (poOutput->plain)
     {
         gtk_widget_show (poMonitor->wValue);
         gtk_label_set_text (GTK_LABEL (poMonitor->wValue), p_poPlugin->acValue);
     }
 
+    genmon_output_free (poOutput);
     return (0);
 
 } /* DisplayCmdOutput() */
