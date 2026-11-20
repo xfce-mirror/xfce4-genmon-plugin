@@ -8,6 +8,8 @@
  *  version 2.1 of the License, or (at your option) any later version.
  */
 
+#undef G_DISABLE_ASSERT /* fix assertions in build releases */
+
 #include "output_parser.h"
 
 #define TEST_MAX_ELEMENTS 9
