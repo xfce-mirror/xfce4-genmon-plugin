@@ -59,4 +59,9 @@ genmon_output_parse (const gchar *text, guint max_elements);
 void
 genmon_output_free (GenmonOutput *output);
 
+/* Escape every '&' that does not already start an entity, so text from
+   scripts can be used as Pango markup. Returns a newly allocated string. */
+gchar *
+genmon_escape_ampersands (const gchar *text);
+
 #endif /* _output_parser_h */

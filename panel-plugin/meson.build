@@ -6,6 +6,8 @@ plugin_sources = [
   'main.c',
   'output_parser.c',
   'output_parser.h',
+  'slots.c',
+  'slots.h',
   xfce_revision_h,
 ]
 

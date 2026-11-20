@@ -25,9 +25,10 @@
 #include "xfce-revision.h"
 #endif
 
-#include "cmdspawn.h"
-#include "config_gui.h"
-#include "output_parser.h"
+#include "cmdspawn.h" 
+#include "config_gui.h" 
+#include "output_parser.h" 
+#include "slots.h" 
 
 #include <gtk/gtk.h>
 #include <libxfce4panel/libxfce4panel.h>
@@ -39,8 +40,9 @@
 #include <xfconf/xfconf.h>
 
 #define PLUGIN_NAME "GenMon"
-#define BORDER 2
 #define ERROR_TEXT "error"
+
+static const guint GENMON_MAX_ELEMENTS = 9; /* the max elements on a genmon plugin */
 
 /* make bar padding consistent */
 #define DEFAULT_CSS \
@@ -77,21 +79,11 @@ typedef struct monitor_t
     /* Plugin monitor */
     GtkWidget *wEventBox;
     GtkWidget *wBox;
-    GtkWidget *wImgBox;
+    GtkWidget *wImgBox;  /* holds the output elements, in order */
     GtkWidget *wTitle;
-    GtkWidget *wValue;
-    GtkWidget *wValButton;
-    GtkWidget *wValButtonLabel;
-    GtkWidget *wImage;
-    GtkWidget *wBar;
-    GtkWidget *wButton;
-    GtkWidget *wImgButton;
+    GenmonSlots *poSlots;
     GtkCssProvider *cssProvider;
     GtkCssProvider *fontProvider;
-    char *onClickCmd;
-    char *onValClickCmd;
-    int iconused;
-    char *iconName;
     gchar *tooltipMarkup; /* The output's tooltip, or NULL */
 } monitor_t;
 
@@ -116,77 +108,6 @@ typedef struct genmon_t
     char *acValue; /* Commandline resulting string */
     struct run_t oRun;
 } genmon_t;
-
-/**************************************************************/
-static void
-ExecOnClickCmd (GtkWidget *p_wSc, void *p_pvPlugin)
-/* Execute the onClick Command */
-{
-    struct genmon_t *poPlugin = (genmon_t *) p_pvPlugin;
-    struct monitor_t *poMonitor = &(poPlugin->oMonitor);
-    GError *error = NULL;
-
-    DBG ("\n");
-
-    xfce_spawn_command_line (gdk_screen_get_default (), poMonitor->onClickCmd, 0, 0, 1, &error);
-    if (error)
-    {
-        char *first = g_strdup_printf (_("Could not run \"%s\""), poMonitor->onClickCmd);
-        xfce_message_dialog (NULL, _("Xfce Panel"),
-                             "dialog-error", first, error->message,
-                             "gtk-close", GTK_RESPONSE_OK, NULL);
-        g_error_free (error);
-        g_free (first);
-    }
-}
-
-/**************************************************************/
-static void
-ExecOnValClickCmd (GtkWidget *p_wSc, void *p_pvPlugin)
-/* Execute the onClick Command */
-{
-    struct genmon_t *poPlugin = (genmon_t *) p_pvPlugin;
-    struct monitor_t *poMonitor = &(poPlugin->oMonitor);
-    GError *error = NULL;
-
-    DBG ("\n");
-
-    xfce_spawn_command_line (gdk_screen_get_default (), poMonitor->onValClickCmd, 0, 0, 1, &error);
-    if (error)
-    {
-        char *first = g_strdup_printf (_("Could not run \"%s\""), poMonitor->onValClickCmd);
-        xfce_message_dialog (NULL, _("Xfce Panel"),
-                             "dialog-error", first, error->message,
-                             "gtk-close", GTK_RESPONSE_OK, NULL);
-        g_error_free (error);
-        g_free (first);
-    }
-}
-
-/**************************************************************/
-static char *
-escape_ampersand (const char *s)
-/* function to escape '&' for tooltips */
-{
-    static const char *ent[] = { "&amp;", "&lt;", "&gt;", "&quot;", "&apos;", "&#" };
-    GString *out = g_string_new (NULL);
-    size_t i;
-
-    for (; *s; s++)
-    {
-        gboolean keep = FALSE;
-
-        if (*s == '&')
-            for (i = 0; i < G_N_ELEMENTS (ent) && !keep; i++)
-                keep = g_str_has_prefix (s, ent[i]);
-
-        if (*s == '&' && !keep)
-            g_string_append (out, "&amp;");
-        else
-            g_string_append_c (out, *s);
-    }
-    return g_string_free (out, FALSE);
-}
 
 /**************************************************************/
 static void
@@ -227,18 +148,13 @@ describe_run (const param_t *conf, const run_t *run)
 static int
 DisplayCmdOutput (struct genmon_t *p_poPlugin)
 /* Launch the command, get its output and display it in the panel-docked
-   text field */
+   elements */
 {
     struct param_t *poConf = &(p_poPlugin->oConf.oParam);
     struct monitor_t *poMonitor = &(p_poPlugin->oMonitor);
     struct run_t *poRun = &(p_poPlugin->oRun);
     int status;
     GenmonOutput *poOutput;
-    GenmonElement *apoFirst[GENMON_N_ELEMENT_TYPES] = { NULL };
-    GenmonElement *poElement;
-    guint i;
-
-    poMonitor->iconused = 0;
 
     DBG ("\n");
 
@@ -272,147 +188,13 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
         p_poPlugin->acValue = g_strdup (ERROR_TEXT);
     }
 
-    /* Only the first element of each type is shown for now */
-    poOutput = genmon_output_parse (p_poPlugin->acValue, G_MAXUINT);
-    for (i = 0; i < poOutput->elements->len; i++)
-    {
-        poElement = g_ptr_array_index (poOutput->elements, i);
-        if (!apoFirst[poElement->type])
-            apoFirst[poElement->type] = poElement;
-    }
-
-    /* Test if the result is an Image */
-    if ((poElement = apoFirst[GENMON_ELEMENT_IMG]) != NULL)
-    {
-        /* Get the image path */
-        gtk_image_set_from_file (GTK_IMAGE (poMonitor->wImage), poElement->value);
-        gtk_image_set_from_file (GTK_IMAGE (poMonitor->wImgButton), poElement->value);
-
-        /* Test if the result has a clickable Image (button) */
-        if (poElement->click)
-        {
-            /* Get the command path */
-            g_free (poMonitor->onClickCmd);
-            poMonitor->onClickCmd = g_strdup (poElement->click);
-
-            gtk_widget_show (poMonitor->wButton);
-            gtk_widget_show (poMonitor->wImgButton);
-            gtk_widget_hide (poMonitor->wImage);
-        }
-        else
-        {
-            gtk_widget_hide (poMonitor->wButton);
-            gtk_widget_hide (poMonitor->wImgButton);
-            gtk_widget_show (poMonitor->wImage);
-        }
-    }
-    else
-    {
-        gtk_widget_hide (poMonitor->wButton);
-        gtk_widget_hide (poMonitor->wImgButton);
-        gtk_widget_hide (poMonitor->wImage);
-    }
-
-    /* Test if the result is an Icon */
-    if ((poElement = apoFirst[GENMON_ELEMENT_ICON]) != NULL)
-    {
-        gint size;
-        gint icon_size;
-        poMonitor->iconused = 1;
-
-        /* Get the icon name */
-        g_free (poMonitor->iconName);
-        poMonitor->iconName = g_strdup (poElement->value);
-
-        size = xfce_panel_plugin_get_size (p_poPlugin->plugin) / xfce_panel_plugin_get_nrows (p_poPlugin->plugin);
-        gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wButton), size, size);
-
-        icon_size = xfce_panel_plugin_get_icon_size (XFCE_PANEL_PLUGIN (p_poPlugin->plugin));
-
-        gtk_image_set_from_icon_name (GTK_IMAGE (poMonitor->wImage), poMonitor->iconName, icon_size);
-        gtk_image_set_pixel_size (GTK_IMAGE (poMonitor->wImage), icon_size);
-        gtk_image_set_from_icon_name (GTK_IMAGE (poMonitor->wImgButton), poMonitor->iconName, icon_size);
-        gtk_image_set_pixel_size (GTK_IMAGE (poMonitor->wImgButton), icon_size);
-
-        /* Test if the result has a clickable Icon (button) */
-        if (poElement->click)
-        {
-            /* Get the command path */
-            g_free (poMonitor->onClickCmd);
-            poMonitor->onClickCmd = g_strdup (poElement->click);
-
-            gtk_widget_show (poMonitor->wButton);
-            gtk_widget_show (poMonitor->wImgButton);
-            gtk_widget_hide (poMonitor->wImage);
-        }
-        else
-        {
-            gtk_widget_hide (poMonitor->wButton);
-            gtk_widget_hide (poMonitor->wImgButton);
-            gtk_widget_show (poMonitor->wImage);
-        }
-    }
-
-    /* Test if the result is a Text */
-    if ((poElement = apoFirst[GENMON_ELEMENT_TXT]) != NULL && !poOutput->plain)
-    {
-        /* Get the text */
-        char *buf = escape_ampersand (poElement->value);
-        gtk_label_set_markup (GTK_LABEL (poMonitor->wValue), buf);
-        gtk_label_set_justify (GTK_LABEL (poMonitor->wValue), GTK_JUSTIFY_CENTER);
-
-        /* Test if the result has a clickable Value (button) */
-        if (poElement->click)
-        {
-            /* Add the text to the button label too*/
-            gtk_label_set_markup (GTK_LABEL (poMonitor->wValButtonLabel), buf);
-            gtk_label_set_justify (GTK_LABEL (poMonitor->wValButtonLabel), GTK_JUSTIFY_CENTER);
-
-            /* Get the command path */
-            g_free (poMonitor->onValClickCmd);
-            poMonitor->onValClickCmd = g_strdup (poElement->click);
-
-            gtk_widget_show (poMonitor->wValButton);
-            gtk_widget_show (poMonitor->wValButtonLabel);
-            gtk_widget_hide (poMonitor->wValue);
-        }
-        else
-        {
-            gtk_widget_hide (poMonitor->wValButton);
-            gtk_widget_hide (poMonitor->wValButtonLabel);
-            gtk_widget_show (poMonitor->wValue);
-        }
-
-        g_free (buf);
-    }
-    else
-    {
-        gtk_widget_hide (poMonitor->wValue);
-        gtk_widget_hide (poMonitor->wValButton);
-        gtk_widget_hide (poMonitor->wValButtonLabel);
-    }
-
-    /* Test if the result is a Bar */
-    if ((poElement = apoFirst[GENMON_ELEMENT_BAR]) != NULL)
-    {
-        int value = atoi (poElement->value);
-
-        if (value < 0)
-            value = 0;
-        if (value > 100)
-            value = 100;
-
-        gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (poMonitor->wBar), (float) value / 100.0);
-        gtk_widget_show (poMonitor->wBar);
-    }
-    else
-        gtk_widget_hide (poMonitor->wBar);
-
-
+    poOutput = genmon_output_parse (p_poPlugin->acValue, GENMON_MAX_ELEMENTS);
+    genmon_slots_update (poMonitor->poSlots, poOutput);
+ 
     /* Test if a ToolTip is given, otherwise describe the last run with callback */
     g_clear_pointer (&poMonitor->tooltipMarkup, g_free);
     if (poOutput->tool)
-        poMonitor->tooltipMarkup = escape_ampersand (poOutput->tool);
+        poMonitor->tooltipMarkup = genmon_escape_ampersands (poOutput->tool);
     gtk_widget_trigger_tooltip_query (poMonitor->wEventBox);
 
     /* Test if CSS is given */
@@ -420,12 +202,6 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
         gtk_css_provider_load_from_data (poMonitor->cssProvider, poOutput->css, -1, NULL);
     else
         gtk_css_provider_load_from_data (poMonitor->cssProvider, DEFAULT_CSS, -1, NULL);
-
-    if (poOutput->plain)
-    {
-        gtk_widget_show (poMonitor->wValue);
-        gtk_label_set_text (GTK_LABEL (poMonitor->wValue), p_poPlugin->acValue);
-    }
 
     genmon_output_free (poOutput);
     return (0);
@@ -541,74 +317,6 @@ genmon_create_control (XfcePanelPlugin *plugin)
     gtk_container_set_border_width (GTK_CONTAINER (poMonitor->wImgBox), 0);
     gtk_container_add (GTK_CONTAINER (poMonitor->wBox), poMonitor->wImgBox);
 
-    /* Add Image */
-    poMonitor->wImage = gtk_image_new ();
-
-    context = gtk_widget_get_style_context (poMonitor->wImage);
-    gtk_style_context_add_class (context, "genmon_image");
-
-    gtk_box_pack_start (GTK_BOX (poMonitor->wImgBox),
-                        GTK_WIDGET (poMonitor->wImage), TRUE, FALSE, 0);
-
-    /* Add Button */
-    poMonitor->wButton = xfce_panel_create_button ();
-
-    context = gtk_widget_get_style_context (poMonitor->wButton);
-    gtk_style_context_add_class (context, "genmon_imagebutton");
-
-    xfce_panel_plugin_add_action_widget (plugin, poMonitor->wButton);
-    gtk_box_pack_start (GTK_BOX (poMonitor->wImgBox),
-                        GTK_WIDGET (poMonitor->wButton), TRUE, FALSE, 0);
-
-    /* Add Image Button*/
-    poMonitor->wImgButton = gtk_image_new ();
-    gtk_container_add (GTK_CONTAINER (poMonitor->wButton), poMonitor->wImgButton);
-    gtk_container_set_border_width (GTK_CONTAINER (poMonitor->wButton), 0);
-
-    /* Add Value */
-    poMonitor->wValue = gtk_label_new ("");
-
-    context = gtk_widget_get_style_context (poMonitor->wValue);
-    gtk_style_context_add_class (context, "genmon_value");
-
-    gtk_widget_show (poMonitor->wValue);
-    gtk_box_pack_start (GTK_BOX (poMonitor->wImgBox),
-                        GTK_WIDGET (poMonitor->wValue), TRUE, FALSE, 0);
-
-    /* Add Value Button */
-    poMonitor->wValButton = xfce_panel_create_button ();
-
-    context = gtk_widget_get_style_context (poMonitor->wValButton);
-    gtk_style_context_add_class (context, "genmon_valuebutton");
-
-    xfce_panel_plugin_add_action_widget (plugin, poMonitor->wValButton);
-    gtk_box_pack_start (GTK_BOX (poMonitor->wImgBox),
-                        GTK_WIDGET (poMonitor->wValButton), TRUE, FALSE, 0);
-
-    /* Add Value Button Label */
-    poMonitor->wValButtonLabel = gtk_label_new ("");
-    gtk_container_add (GTK_CONTAINER (poMonitor->wValButton), poMonitor->wValButtonLabel);
-    gtk_container_set_border_width (GTK_CONTAINER (poMonitor->wValButton), 0);
-
-    /* Add Bar */
-    poMonitor->wBar = gtk_progress_bar_new ();
-
-    context = gtk_widget_get_style_context (poMonitor->wBar);
-    gtk_style_context_add_class (context, "genmon_progressbar");
-
-    gtk_box_pack_start (GTK_BOX (poMonitor->wBox),
-                        GTK_WIDGET (poMonitor->wBar), FALSE, FALSE, 0);
-    if (orientation == GTK_ORIENTATION_HORIZONTAL)
-    {
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBar), GTK_ORIENTATION_VERTICAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poMonitor->wBar), TRUE);
-    }
-    else
-    {
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBar), GTK_ORIENTATION_HORIZONTAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poMonitor->wBar), FALSE);
-    }
-
     /* Load script-supplied CSS (or default) only once */
     poMonitor->cssProvider = gtk_css_provider_new ();
     gtk_css_provider_load_from_data (poMonitor->cssProvider, DEFAULT_CSS, -1, NULL);
@@ -617,30 +325,17 @@ genmon_create_control (XfcePanelPlugin *plugin)
         GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
         GTK_STYLE_PROVIDER (poMonitor->cssProvider),
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+
+    /* Filled by SetMonitorFont() */
+    poMonitor->fontProvider = gtk_css_provider_new ();
     gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wImage))),
-        GTK_STYLE_PROVIDER (poMonitor->cssProvider),
+        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
+        GTK_STYLE_PROVIDER (poMonitor->fontProvider),
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wButton))),
-        GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wImgButton))),
-        GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValue))),
-        GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValButton))),
-        GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    gtk_style_context_add_provider (
-        GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wBar))),
-        GTK_STYLE_PROVIDER (poMonitor->cssProvider),
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+
+    /* Output the elements: <txt>, <img>, <icon>, <bar> */
+    poMonitor->poSlots = genmon_slots_new (plugin, GTK_BOX (poMonitor->wImgBox),
+                                           poMonitor->cssProvider, poMonitor->fontProvider);
 
     return poPlugin;
 } /* genmon_create_control() */
@@ -660,9 +355,7 @@ genmon_free (XfcePanelPlugin *plugin, genmon_t *poPlugin)
     g_free (poPlugin->oConf.oParam.acTitle);
     g_free (poPlugin->oConf.oParam.acFont);
     g_free (poPlugin->oConf.oParam.acFonttmp);
-    g_free (poPlugin->oMonitor.onClickCmd);
-    g_free (poPlugin->oMonitor.onValClickCmd);
-    g_free (poPlugin->oMonitor.iconName);
+    genmon_slots_free (poPlugin->oMonitor.poSlots);
     g_clear_object (&poPlugin->oMonitor.cssProvider);
     g_clear_object (&poPlugin->oMonitor.fontProvider);
     g_free (poPlugin->oMonitor.tooltipMarkup);
@@ -685,6 +378,9 @@ SetMonitorFont (void *p_pvPlugin)
     gchar *css;
     PangoFontDescription *font;
     font = pango_font_description_from_string (poConf->acFont);
+
+    DBG ("\n");
+
     if (G_LIKELY (font))
     {
         css = g_strdup_printf ("label { font-family: %s; font-size: %dpt; font-style: %s; font-weight: %s }",
@@ -697,24 +393,6 @@ SetMonitorFont (void *p_pvPlugin)
     else
         css = g_strdup_printf ("label { font: %s; }", poConf->acFont);
 
-    DBG ("\n");
-
-    if (!poMonitor->fontProvider)
-    {
-        poMonitor->fontProvider = gtk_css_provider_new ();
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wTitle))),
-            GTK_STYLE_PROVIDER (poMonitor->fontProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValue))),
-            GTK_STYLE_PROVIDER (poMonitor->fontProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        gtk_style_context_add_provider (
-            GTK_STYLE_CONTEXT (gtk_widget_get_style_context (GTK_WIDGET (poMonitor->wValButtonLabel))),
-            GTK_STYLE_PROVIDER (poMonitor->fontProvider),
-            GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    }
     gtk_css_provider_load_from_data (poMonitor->fontProvider, css, strlen (css), NULL);
     g_free (css);
 
@@ -1213,37 +891,24 @@ genmon_set_orientation (XfcePanelPlugin *plugin,
 
     DBG ("\n");
 
-    if (p_iOrientation == GTK_ORIENTATION_HORIZONTAL)
+    /* p_iOrientation is actually the XfcePanelPluginMode */
+    if (p_iOrientation == (GtkOrientation) XFCE_PANEL_PLUGIN_MODE_VERTICAL)
     {
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBox), p_iOrientation);
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBar), GTK_ORIENTATION_VERTICAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poMonitor->wBar), TRUE);
-        gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wBar), 8, -1);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wTitle), 0);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wValue), 0);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wValButtonLabel), 0);
-    }
-    else if (p_iOrientation == GTK_ORIENTATION_VERTICAL)
-    {
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBox), p_iOrientation);
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBar), GTK_ORIENTATION_HORIZONTAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poMonitor->wBar), FALSE);
-        gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wBar), -1, 8);
+        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBox), GTK_ORIENTATION_VERTICAL);
         gtk_label_set_angle (GTK_LABEL (poMonitor->wTitle), -90);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wValue), -90);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wValButtonLabel), -90);
+    }
+    else if (p_iOrientation == (GtkOrientation) XFCE_PANEL_PLUGIN_MODE_HORIZONTAL)
+    {
+        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBox), GTK_ORIENTATION_HORIZONTAL);
+        gtk_label_set_angle (GTK_LABEL (poMonitor->wTitle), 0);
     }
     else // XFCE_PANEL_PLUGIN_MODE_DESKBAR
     {
         gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBox), GTK_ORIENTATION_VERTICAL);
-        gtk_orientable_set_orientation (GTK_ORIENTABLE (poMonitor->wBar), GTK_ORIENTATION_HORIZONTAL);
-        gtk_progress_bar_set_inverted (GTK_PROGRESS_BAR (poMonitor->wBar), FALSE);
-        gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wBar), -1, 8);
         gtk_label_set_angle (GTK_LABEL (poMonitor->wTitle), 0);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wValue), 0);
-        gtk_label_set_angle (GTK_LABEL (poMonitor->wValButtonLabel), 0);
     }
 
+    genmon_slots_relayout (poMonitor->poSlots);
     SetMonitorFont (poPlugin);
 
 } /* genmon_set_orientation() */
@@ -1254,36 +919,9 @@ genmon_set_size (XfcePanelPlugin *plugin, int size, genmon_t *poPlugin)
 /* Plugin API */
 /* Set the size of the panel-docked monitor */
 {
-    struct monitor_t *poMonitor = &(poPlugin->oMonitor);
+    DBG ("\n");
 
-    if (poMonitor->iconused)
-    {
-        gint icon_size;
-        size /= xfce_panel_plugin_get_nrows (plugin);
-        gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wButton), size, size);
-
-        icon_size = xfce_panel_plugin_get_icon_size (XFCE_PANEL_PLUGIN (plugin));
-
-        DBG ("\n");
-
-        gtk_image_set_from_icon_name (GTK_IMAGE (poMonitor->wImage), poMonitor->iconName, icon_size);
-        gtk_image_set_pixel_size (GTK_IMAGE (poMonitor->wImage), icon_size);
-        gtk_image_set_from_icon_name (GTK_IMAGE (poMonitor->wImgButton), poMonitor->iconName, icon_size);
-        gtk_image_set_pixel_size (GTK_IMAGE (poMonitor->wImgButton), icon_size);
-    }
-    else
-    {
-        if (xfce_panel_plugin_get_orientation (plugin) == GTK_ORIENTATION_HORIZONTAL)
-        {
-            if (size > BORDER)
-                gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wBar), 8, size - BORDER * 2);
-        }
-        else
-        {
-            if (size > BORDER)
-                gtk_widget_set_size_request (GTK_WIDGET (poMonitor->wBar), size - BORDER * 2, 8);
-        }
-    }
+    genmon_slots_relayout (poPlugin->oMonitor.poSlots);
 
     return TRUE;
 } /* genmon_set_size() */
@@ -1433,12 +1071,6 @@ genmon_construct (XfcePanelPlugin *plugin)
 
     genmon_add_menu_item (plugin, _("Update Now"),
                           G_CALLBACK (genmon_update_now_clicked_cb), genmon);
-
-    g_signal_connect (G_OBJECT (genmon->oMonitor.wButton), "clicked",
-                      G_CALLBACK (ExecOnClickCmd), genmon);
-
-    g_signal_connect (G_OBJECT (genmon->oMonitor.wValButton), "clicked",
-                      G_CALLBACK (ExecOnValClickCmd), genmon);
 
     gtk_widget_set_has_tooltip (genmon->oMonitor.wEventBox, TRUE);
     g_signal_connect (G_OBJECT (genmon->oMonitor.wEventBox), "query-tooltip",

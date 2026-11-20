@@ -206,3 +206,27 @@ genmon_output_free (GenmonOutput *output)
     g_free (output->css);
     g_free (output);
 }
+
+
+gchar *
+genmon_escape_ampersands (const gchar *s)
+{
+    static const char *ent[] = { "&amp;", "&lt;", "&gt;", "&quot;", "&apos;", "&#" };
+    GString *out = g_string_new (NULL);
+    size_t i;
+
+    for (; *s; s++)
+    {
+        gboolean keep = FALSE;
+
+        if (*s == '&')
+            for (i = 0; i < G_N_ELEMENTS (ent) && !keep; i++)
+                keep = g_str_has_prefix (s, ent[i]);
+
+        if (*s == '&' && !keep)
+            g_string_append (out, "&amp;");
+        else
+            g_string_append_c (out, *s);
+    }
+    return g_string_free (out, FALSE);
+}
