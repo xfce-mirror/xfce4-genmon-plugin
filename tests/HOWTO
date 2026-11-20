@@ -1,0 +1,152 @@
+xfce4-genmon-plugin tests
+=========================
+
+This HOWTO documents how to use the test facility and associated tool(s).
+
+This directory holds the automated tests for the plugin, and parse-dump,
+a small tool that shows how the plugin reads a script's output. Neither
+needs a running panel or a display, so they can be run on any machine
+that can build the plugin.
+
+
+What is Tested
+--------------
+
+test-output-parser.c tests the parser in panel-plugin/output_parser.c.
+Tis test turns a command/script's output into the elements as they will 
+be shown in the panel (<txt>, <img>, <icon>, <bar>), their click commands, 
+and the combined <tool> and <css> text. 
+
+The current set of tests include:
+
+  /parser/legacy         A typical single-element script parses as it
+                         always has
+  /parser/plain          Output with no tags (or only click tags, or an
+                         unclosed tag) is shown as plain text
+  /parser/tool-only      <tool> on its own counts as tagged output
+  /parser/order          Elements keep the order they appear in
+  /parser/click-pairing  The n-th click tag of a kind belongs to the n-th
+                         element of the matching type, wherever it appears
+  /parser/max            Elements beyond the limit of 9 are ignored
+  /parser/join           Repeated <tool> and <css> sections are joined with
+                         newlines
+  /parser/edge           Empty content, markup inside <txt>, <txtclick> not
+                         mistaken for <txt>, stray closing tags
+
+The parser depends only on GLib, so it is compiled into the test program
+directly and the tests do not load or need the panel plugin.
+
+
+Building and Running
+--------------------
+
+From the top of the source tree:
+
+	meson setup build        (once)
+	meson test -C build
+
+A passing run reports the output-parser test as OK, with "Ok: 1" and "Fail: 0" 
+in the summary.
+
+Variations:
+
+	meson test -C build -v                     show each test case
+	meson test -C build --print-errorlogs      show the output of failures
+
+The test program can also be run directly:
+
+	build/tests/test-output-parser -l          list the test cases
+	build/tests/test-output-parser -p /parser/max --verbose
+	                                           run a single test case
+
+
+Reading the Results
+-------------------
+
+Passed = "ok N /parser/name". 
+Failed = "not ok", followed by the source file, the line, and the expected and
+actual values of the assertion that failed. 
+
+The full output of every run is kept in build/meson-logs/testlog.txt.
+
+
+Checking for Memory Errors
+--------------------------
+
+With valgrind installed:
+
+	meson test -C build --wrap='valgrind --leak-check=full --error-exitcode=1'
+
+A clean run reports the test as OK. 
+
+	meson test -C build --wrap='valgrind --leak-check=full --error-exitcode=1' -v
+
+With -v, you will get HEAP. LEAK, and ERROR summaries. Note: A few KB 
+"still reachable" is memory GLib keeps until exit, and is not a leak.
+
+Important Note: The first valgrind run may timeout due to meson's 30 second
+default and some distro's configs to download debug symbols through 
+debuginfod. Either allow more time, or skip the download:
+
+	meson test -C build -t 0 --wrap='valgrind ...'       no time limit
+	DEBUGINFOD_URLS= meson test -C build --wrap='valgrind ...'
+
+
+Adding a Test to test-output-parser
+-----------------------------------
+
+Add a function to test-output-parser.c and register it in main(), example:
+
+	static void
+	test_mixed_clicks (void)
+	{
+	    GenmonOutput *o = genmon_output_parse ("<img>/a.png</img><txt>x</txt>"
+	                                           "<click>c</click>",
+	                                           TEST_MAX_ELEMENTS);
+	    g_assert_cmpuint (o->elements->len, ==, 2);
+	    assert_el (o, 0, GENMON_ELEMENT_IMG, "/a.png", "c");
+	    assert_el (o, 1, GENMON_ELEMENT_TXT, "x", NULL);
+	    genmon_output_free (o);
+	}
+
+	g_test_add_func ("/parser/mixed-clicks", test_mixed_clicks);
+
+New test programs go in tests/meson.build, following the existing
+executable() and test() entries.
+
+
+Checking a Script's Output with parse-dump
+------------------------------------------
+
+parse-dump runs any text/script through the new parser the plugin uses and
+prints what the panel would get from it. Use it to check a new or
+existing genmon script without adding it to the panel.
+
+meson builds it along with the tests, as build/tests/parse-dump. Pipe a
+script's output into it:
+
+	~/bin/cpu-monitor.sh | build/tests/parse-dump
+
+Example:
+
+	$ echo ~/bin/cpu-monitor.sh | build/tests/parse-dump
+	plain:    no
+	elements: 3
+	  1. icon value="a"  click="xterm"
+	  2. txt  value="CPU"
+	  3. icon value="b"
+	tool:     (none)
+	css:      (none)
+
+It will report empty output as the "error" the panel would show.
+
+Note: parse-dump reads standard output only. The plugin shows a command's
+standard error when its standard output is empty, so for a script that
+writes only to standard error, pipe both: script.sh 2>&1 | ...
+
+To build it without meson, from the top of the source tree:
+
+	cc -I panel-plugin -o tests/parse-dump tests/parse-dump.c \
+	   panel-plugin/output_parser.c $(pkg-config --cflags --libs glib-2.0)
+
+tests/.gitignore keeps a parse-dump executable built this way out of git.
