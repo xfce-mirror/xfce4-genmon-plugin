@@ -17,8 +17,6 @@
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#undef G_DISABLE_ASSERT /* allow gitlab pipeline to succeed */
-
 #include "output_parser.h"
 
 #include <string.h>
