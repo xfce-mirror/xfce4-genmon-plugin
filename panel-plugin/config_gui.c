@@ -41,6 +41,8 @@ genmon_CreateConfigGUI (GtkWidget *vbox1,
     GtkWidget *eventbox1;
     GtkAdjustment *wSc_Period_adj;
     GtkWidget *wSc_Period;
+    GtkWidget *box_Period;
+    GtkWidget *wIM_PeriodWarning;
     GtkWidget *label2;
     GtkWidget *wTB_Title;
     GtkWidget *wTF_Title;
@@ -104,7 +106,18 @@ genmon_CreateConfigGUI (GtkWidget *vbox1,
     wSc_Period_adj = gtk_adjustment_new (15, 0, 60 * 60 * 24, .25, 1, 0);
     wSc_Period = gtk_spin_button_new (GTK_ADJUSTMENT (wSc_Period_adj), .25, 2);
     gtk_widget_show (wSc_Period);
-    gtk_container_add (GTK_CONTAINER (eventbox1), wSc_Period);
+
+    /* Show a warning icon while the period is set to 0 */
+    box_Period = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_widget_show (box_Period);
+    gtk_container_add (GTK_CONTAINER (eventbox1), box_Period);
+    gtk_box_pack_start (GTK_BOX (box_Period), wSc_Period, FALSE, FALSE, 0);
+    wIM_PeriodWarning = gtk_image_new_from_icon_name ("dialog-warning", GTK_ICON_SIZE_LARGE_TOOLBAR);
+    gtk_widget_set_tooltip_text (wIM_PeriodWarning,
+                                 _("Period has been set to 0 and will not automatically refresh. "
+                                   "To refresh, you must select the 'Update Now' menu option or "
+                                   "issue a refresh remote event. Please refer to the documentation."));
+    gtk_box_pack_start (GTK_BOX (box_Period), wIM_PeriodWarning, FALSE, FALSE, 0);
     gtk_widget_set_tooltip_text (wSc_Period, _("Interval between 2 consecutive spawns. Set to 0.00 for no cycling"));
     gtk_spin_button_set_numeric (GTK_SPIN_BUTTON (wSc_Period), TRUE);
 
@@ -135,6 +148,7 @@ genmon_CreateConfigGUI (GtkWidget *vbox1,
         COPYVAL (p_poGUI, wSc_Period);
         COPYVAL (p_poGUI, wTB_SingleRow);
         COPYVAL (p_poGUI, wPB_Font);
+        COPYVAL (p_poGUI, wIM_PeriodWarning);
     }
     return (0);
 } /* CreateConfigGUI() */

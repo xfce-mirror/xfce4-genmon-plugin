@@ -587,11 +587,15 @@ SetPeriod (GtkWidget *p_wSc, void *p_pvPlugin)
 {
     struct genmon_t *poPlugin = (genmon_t *) p_pvPlugin;
     struct param_t *poConf = &(poPlugin->oConf.oParam);
+    struct gui_t *poGUI = &(poPlugin->oConf.oGUI);
 
     TRACE ("SetPeriod()\n");
     DBG ("\n");
 
     poConf->iPeriod_mstmp = (guint32) (gtk_spin_button_get_value (GTK_SPIN_BUTTON (p_wSc)) * 1000 + 0.5);
+
+    /* Show warning icon if period is set to 0 */
+    gtk_widget_set_visible (poGUI->wIM_PeriodWarning, poConf->iPeriod_mstmp == 0);
 } /* SetPeriod() */
 
 /**************************************************************/
@@ -862,6 +866,7 @@ genmon_create_options (XfcePanelPlugin *plugin,
 
     gtk_spin_button_set_value (GTK_SPIN_BUTTON (poGUI->wSc_Period),
                                ((double) poConf->iPeriod_ms / 1000));
+    gtk_widget_set_visible (poGUI->wIM_PeriodWarning, poConf->iPeriod_ms == 0);
     g_signal_connect (GTK_WIDGET (poGUI->wSc_Period), "value-changed",
                       G_CALLBACK (SetPeriod), poPlugin);
 
