@@ -39,60 +39,92 @@ You are encouraged to delete the installed libgenmon.la
 Use GenMon for invoking the provided "datetime" shell script.
 Then the current date/time should be continuously updated in your panel.
 
-If the plugin displays XXX it means that the spawn of the command has failed.
+If the plugin displays "error" it means that the spawn of the command has
+failed, or that the command printed nothing. If the command prints nothing on
+stdout but something on stderr, the stderr text is displayed instead.
+Hover over the plugin to see the reason in its tooltip.
 
 5 -	New Features
 	-----------
 
-Genmon settings are now stored in the xfconf database. This wil lalso allow for 
-saving and restoring of genmon settings using the xfce4-panel-profiles tool.
+[Xfconf]
+Genmon settings are now stored in the xfconf database. This will also allow for 
+saving and restoring of genmon settings using the xfce4-panel-profiles tool. A
+rc file to xfconf migration tool exists in the scripts directory.
 
-The new version of genmon plugin can also display an icon (which can be a
-clickable icon), a tooltip, a text and a bar.
+[Cycle/No-Cycle]
+You can set the cycle (period) in the configuration dialog to 0. This means the
+plugin will not automatically refresh. To refresh it, you must either select the
+'Update Now' right-click menu option, or issue a plugin refresh event (see
+below).
 
-To display these items, the script called by genmon should return a simple
-XML string.
-
-The XML tags which can be used are :
-<txt>Text to display</txt>
-<img>Path to the image to display</img>
-<click>The command to be executed when clicking on the image</click>
-<tool>Tooltip text</tool>
-<bar>Pourcentage to display in the bar</bar>
-<icon>Name of an icon from your current icon theme to display</icon>
-<iconclick>The command to be executed when clicking on the icon</iconclick>
-<css>The css tags to be applied to the widget</css>
-
+[Tags/Elements]
+To display the supported tags/elements/widgets, the script called by genmon 
+should return a simple XML string.
+The XML tags which can be used are:
+	<txt>Text to display</txt>
+	<txtclick>The command to be executed when clicking on the text</txtclick>
+	<img>Path to the image to display</img>
+	<click>The command to be executed when clicking on the image</click>
+	<icon>Name of an icon from your current icon theme to display</icon>
+	<iconclick>The command to be executed when clicking on the icon</iconclick>
+	<bar>Percentage to display in the bar</bar>
+	<barclick>The command to be executed when clicking on the bar</barclick>
+	<tool>Tooltip text</tool>
+	<css>The css tags to be applied to the widget</css>
 If None of the tags are detected in the result of the command, the plugin
 returns to its original behaviour (displaying the result of the command).
 
-No tag is mandatory: for instance, you can display a tooltip without and image...
+[Repetitive Tags, Custom Order]
+The <txt>, <img>, <icon> and <bar> tags may each be used several times and in
+any order: they are displayed in the order they appear in the output, up to 9
+in total. Further ones are ignored.
 
+[Click Tags]
+Click tags are matched to elements by count, not by position: the first
+<txtclick> applies to the first <txt>, the second <txtclick> to the second
+<txt>, and likewise <click> for <img>, <iconclick> for <icon> and <barclick>
+for <bar>. For example, in
+
+  <icon>a</icon><icon>b</icon><iconclick>cmd</iconclick>
+
+"cmd" runs when the first icon is clicked; the second icon is not clickable.
+
+<tool> and <css> may also be used several times: all <tool> texts are joined,
+one per line, into a single tooltip, and all <css> sections are applied
+together.
+
+*No tag is mandatory: for instance, you can display a tooltip without and image...
+
+[Pango Markup]
 The text between the <txt> and </txt>, and the <tool> and </tool> tags can use pango markup for style and color.
 
 Here's a simple example of a plugin displaying the Temp of the CPU in the panel
 (with an image) and the Freq in a Tooltip:
 
-#!/bin/bash
-echo "<img>/usr/share/icons/Bluecurve/16x16/apps/gnome-monitor.png</img>"
+	#!/bin/bash
+	echo "<img>/usr/share/icons/Bluecurve/16x16/apps/gnome-monitor.png</img>"
 
-declare -i cpuFreq
-cpuFreq=$(cat /proc/cpuinfo | grep "cpu MHz" | sed 's/\ \ */ /g' | cut -f3 -d" " | cut -f1 -d".")
+	declare -i cpuFreq
+	cpuFreq=$(cat /proc/cpuinfo | grep "cpu MHz" | sed 's/\ \ */ /g' | cut -f3 -d" " | cut -f1 -d".")
 
-if [ $cpuFreq -ge 1000 ]
-then
-  cpu=$(echo $cpuFreq | cut -c1).$(echo $cpuFreq | cut -c2)GHz
-else
-  cpu=${cpuFreq}MHz
-fi
-echo "<txt>"$(cat /proc/acpi/thermal_zone/THM/temperature | sed 's/\ \ */ /g' | cut -f2 -d" ")" C</txt>"
-echo "<tool>Freq: "$cpu"</tool>"
+	if [ $cpuFreq -ge 1000 ]
+	then
+	  cpu=$(echo $cpuFreq | cut -c1).$(echo $cpuFreq | cut -c2)GHz
+	else
+	  cpu=${cpuFreq}MHz
+	fi
+	echo "<txt>"$(cat /proc/acpi/thermal_zone/THM/temperature | sed 's/\ \ */ /g' | cut -f2 -d" ")" C</txt>"
+	echo "<tool>Freq: "$cpu"</tool>"
 
 PS: Depending on your configuration, you should change the image path.
 
-You can find more scripts in scripts/mon*. 
+[Scripts]
+You can find more scripts in the local scripts directory. There are also many floating around
+on the internet.
 
-The xfce4-genmon-plugin now supports xfce4-panel plugin-event functionality. Currently it only supports the 
+[Plugin-event Support]
+The xfce4-genmon-plugin supports xfce4-panel plugin-event functionality. Currently it only supports the 
 "refresh" action which resets the timer and causes the associated command to execute again. You can use this 
 command remotely or at the end of a script to force the panel plugin to refresh.
 
@@ -103,6 +135,7 @@ To refresh the plugin, issue the command:
 where "genmon-X" is the widget name of the particular genmon instance. To get this name, go to the panel 
 properties screen and on the Items tab, hover your mouse over the genmon plugin to get it's internal name.
 
+[CSS Styling]
 GTK3 CSS styling capabilites have been enhanced. Please refer to the 'CSS Styling.txt' document for more information.
 
 The genmon_failed style class:
@@ -115,8 +148,10 @@ example, add this to ~/.config/gtk-3.0/gtk.css for a red background on failure:
 
 A script's <css> reaches the class only through a descendant selector, such as .genmon_failed .genmon_value.
 
+[Configuration Dialog]
 To close the configuration dialog without saving any changes (and not firing off the timer) click on the X in the titlebar window
 
+[Additional Notes]
 The <icon></icon> and <iconclick></iconclick> elements are useful for displaying an icon from the current icon theme.
 In addition, it supports the following functionality:
    - the icon image will change with icon theme changes
@@ -128,11 +163,8 @@ echo "<css>progressbar.genmon_progressbar progress { background-color: #fc9b0a }
 
 6 -	Bugs
 	----
-If you find a bug, fix it, then tell me how you did it :-)
+Please report any bugs if you find them.
 
 
 Enjoy!
-Roger Seguin
-roger_seguin@msn.com
 
-Julien Devemy <jujucece@gmail.com>
