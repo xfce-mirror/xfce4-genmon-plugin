@@ -625,7 +625,7 @@ About (XfcePanelPlugin *plugin)
     const gchar *auth[] = {
         "Roger Seguin <roger_seguin@msn.com>",
         "Julien Devemy <jujucece@gmail.com>",
-        "Tony Paulic <tony.paulic@gmail.com>",
+        "Tony Paulic <tony.paulic@northmail.ca>",
         NULL
     };
 
@@ -640,7 +640,7 @@ About (XfcePanelPlugin *plugin)
                            "license", xfce_get_license_text (XFCE_LICENSE_TEXT_GPL),
                            "version", VERSION_FULL,
                            "program-name", PACKAGE,
-                           "comments", _("Cyclically spawns a script/program, captures its output and displays the resulting string in the panel"),
+                           "comments", _("Cyclically spawns a script/program, captures its output, and displays it in the panel"),
                            "website", "https://docs.xfce.org/panel-plugins/xfce4-genmon-plugin",
                            "copyright", "Copyright \302\251 2005-" COPYRIGHT_YEAR " The Xfce development team",
                            "authors", auth,
