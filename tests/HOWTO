@@ -29,6 +29,10 @@ The current set of tests include:
                          element of the matching type, wherever it appears
   /parser/imgclick       <imgclick> pairs with <img>, and shares one queue
                          with the deprecated <click>
+                          with the deprecated <click>
+  /parser/click-placeholder
+                         Empty click tags hold a place in the count but
+                         leave that element without a command
   /parser/max            Elements beyond the limit of 9 are ignored
   /parser/join           Repeated <tool> and <css> sections are joined with
                          newlines

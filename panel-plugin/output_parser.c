@@ -19,6 +19,7 @@
 
 #include "output_parser.h"
 
+#include <ctype.h>
 #include <string.h>
 
 typedef enum
@@ -63,6 +64,19 @@ element_free (gpointer data)
     g_free (element->value);
     g_free (element->click);
     g_free (element);
+}
+
+
+static gboolean
+is_blank (const gchar *s)
+/* TRUE if CMD is empty or only whitespace */
+/* This will allow blank <*click> placeholders so you can position
+   click commands within a sequence of similar elements */
+{
+    for (; *s; s++)
+        if (!isspace ((unsigned char) *s))
+            return FALSE;
+    return TRUE;
 }
 
 
@@ -159,6 +173,10 @@ genmon_output_parse (const gchar *text, guint max_elements)
                     g_free (content);
                 break;
             case TAG_CLICK:
+                /* An empty click tag is a placeholder to allow aligning of <*click>
+                   tags with a specific element in a sequence */
+                if (is_blank (content))
+                    g_clear_pointer (&content, g_free);
                 g_ptr_array_add (clicks[tag->type], content);
                 break;
             case TAG_TOOL:

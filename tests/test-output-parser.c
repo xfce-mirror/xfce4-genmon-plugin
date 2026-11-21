@@ -150,6 +150,28 @@ test_imgclick (void)
 }
 
 static void
+test_click_placeholder (void)
+{
+    /* empty or blank click tags keep their place but give no command */
+    GenmonOutput *o = genmon_output_parse ("<bar>1</bar><bar>2</bar><bar>3</bar><bar>4</bar><bar>5</bar>"
+                                           "<barclick></barclick><barclick> \t</barclick>"
+                                           "<barclick>cmd</barclick>",
+                                           TEST_MAX_ELEMENTS);
+    g_assert_cmpuint (o->elements->len, ==, 5);
+    assert_el (o, 0, GENMON_ELEMENT_BAR, "1", NULL);
+    assert_el (o, 1, GENMON_ELEMENT_BAR, "2", NULL);
+    assert_el (o, 2, GENMON_ELEMENT_BAR, "3", "cmd");
+    assert_el (o, 3, GENMON_ELEMENT_BAR, "4", NULL);
+    assert_el (o, 4, GENMON_ELEMENT_BAR, "5", NULL);
+    genmon_output_free (o);
+
+    /* a command's own surrounding spaces are left alone */
+    o = genmon_output_parse ("<txt>a</txt><txtclick> cmd </txtclick>", TEST_MAX_ELEMENTS);
+    assert_el (o, 0, GENMON_ELEMENT_TXT, "a", " cmd ");
+    genmon_output_free (o);
+}
+
+static void
 test_max (void)
 {
 	/* Test max elements allowed */
@@ -205,6 +227,7 @@ main (int argc, char **argv)
     g_test_add_func ("/parser/order", test_order);
     g_test_add_func ("/parser/click-pairing", test_click_pairing);
     g_test_add_func ("/parser/imgclick", test_imgclick);
+    g_test_add_func ("/parser/click-placeholder", test_click_placeholder);
     g_test_add_func ("/parser/max", test_max);
     g_test_add_func ("/parser/join", test_join);
     g_test_add_func ("/parser/edge", test_edge);

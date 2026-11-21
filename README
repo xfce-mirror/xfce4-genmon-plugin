@@ -98,6 +98,18 @@ for <bar>. For example, in
 
 "cmd" runs when the first icon is clicked; the second icon is not clickable.
 
+To align a click command with a specific instance of an element in a sequence, 
+use empty click tags as placeholders. For example, to make only the third of 
+five bars clickable:
+
+  <bar>10</bar><barclick></barclick>
+  <bar>20</bar><barclick></barclick>
+  <bar>30</bar><barclick>CMD</barclick>
+  <bar>40</bar>
+  <bar>50</bar>
+
+(Bars 4 and 5 need no placeholders, since the click tags have run out)
+
 <tool> and <css> may also be used several times: all <tool> texts are joined,
 one per line, into a single tooltip, and all <css> sections are applied
 together.
