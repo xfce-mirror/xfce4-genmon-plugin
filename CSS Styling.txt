@@ -16,7 +16,7 @@ The genmon plugin layout is as such:
     |  For each <txt>, <img>, <icon> or <bar> in the output, one of:
     |
     |----wImage (GtkImage) genmon_image (the non-clickable output image <img></img> or icon <icon></icon>)
-    |----wButton (GtkButton) genmon_imagebutton (the clickable output image <click></click> or icon <iconclick></iconclick>)
+    |----wButton (GtkButton) genmon_imagebutton (the clickable output image <imgclick></imgclick>, (deprecated <click></click>) or icon <iconclick></iconclick>)
     |-----wImgButton (GtkImage) n/a (the image that sits on wButton)
     |
     |----wValue (GtkLabel) genmon_value (the non-clickable output text <txt></txt>)
@@ -35,7 +35,7 @@ example, to colour the second element when it is a text:
 
 Examples:
 
-To change the opacity and padding of the clickable image button (<imgclick>):
+To change the opacity and padding of the clickable image button (<imgclick>/<click>):
 
 .genmon_imagebutton {
    opacity: 0.75;

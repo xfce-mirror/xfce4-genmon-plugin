@@ -27,6 +27,8 @@ The current set of tests include:
   /parser/order          Elements keep the order they appear in
   /parser/click-pairing  The n-th click tag of a kind belongs to the n-th
                          element of the matching type, wherever it appears
+  /parser/imgclick       <imgclick> pairs with <img>, and shares one queue
+                         with the deprecated <click>
   /parser/max            Elements beyond the limit of 9 are ignored
   /parser/join           Repeated <tool> and <css> sections are joined with
                          newlines
@@ -101,7 +103,7 @@ Add a function to test-output-parser.c and register it in main(), example:
 	test_mixed_clicks (void)
 	{
 	    GenmonOutput *o = genmon_output_parse ("<img>/a.png</img><txt>x</txt>"
-	                                           "<click>c</click>",
+	                                           "<imgclick>c</imgclick>",
 	                                           TEST_MAX_ELEMENTS);
 	    g_assert_cmpuint (o->elements->len, ==, 2);
 	    assert_el (o, 0, GENMON_ELEMENT_IMG, "/a.png", "c");

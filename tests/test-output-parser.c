@@ -124,6 +124,32 @@ test_click_pairing (void)
 }
 
 static void
+test_imgclick (void)
+{
+    /* both <imgclick> and <click> pair with <img>, for now */
+    GenmonOutput *o = genmon_output_parse ("<img>a</img><img>b</img><imgclick>c1</imgclick>",
+                                           TEST_MAX_ELEMENTS);
+    assert_el (o, 0, GENMON_ELEMENT_IMG, "a", "c1");
+    assert_el (o, 1, GENMON_ELEMENT_IMG, "b", NULL);
+    genmon_output_free (o);
+
+    /* the two spellings share one queue */
+    o = genmon_output_parse ("<click>old</click><img>a</img><img>b</img><img>c</img>"
+                             "<imgclick>new</imgclick><click>old2</click>",
+                             TEST_MAX_ELEMENTS);
+    assert_el (o, 0, GENMON_ELEMENT_IMG, "a", "old");
+    assert_el (o, 1, GENMON_ELEMENT_IMG, "b", "new");
+    assert_el (o, 2, GENMON_ELEMENT_IMG, "c", "old2");
+    genmon_output_free (o);
+
+    /* like every click tag, <imgclick> alone does not make output tagged */
+    o = genmon_output_parse ("x<imgclick>c</imgclick>", TEST_MAX_ELEMENTS);
+    g_assert_true (o->plain);
+    assert_el (o, 0, GENMON_ELEMENT_TXT, "x<imgclick>c</imgclick>", NULL);
+    genmon_output_free (o);
+}
+
+static void
 test_max (void)
 {
 	/* Test max elements allowed */
@@ -178,6 +204,7 @@ main (int argc, char **argv)
     g_test_add_func ("/parser/tool-only", test_tool_only);
     g_test_add_func ("/parser/order", test_order);
     g_test_add_func ("/parser/click-pairing", test_click_pairing);
+    g_test_add_func ("/parser/imgclick", test_imgclick);
     g_test_add_func ("/parser/max", test_max);
     g_test_add_func ("/parser/join", test_join);
     g_test_add_func ("/parser/edge", test_edge);

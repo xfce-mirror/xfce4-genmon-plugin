@@ -65,7 +65,8 @@ The XML tags which can be used are:
 	<txt>Text to display</txt>
 	<txtclick>The command to be executed when clicking on the text</txtclick>
 	<img>Path to the image to display</img>
-	<click>The command to be executed when clicking on the image</click>
+	(*deprecated) <click>The command to be executed when clicking on the image</click>
+   <imgclick>The command to be executed when clicking on the image</imgclick>
 	<icon>Name of an icon from your current icon theme to display</icon>
 	<iconclick>The command to be executed when clicking on the icon</iconclick>
 	<bar>Percentage to display in the bar</bar>
@@ -75,6 +76,13 @@ The XML tags which can be used are:
 If None of the tags are detected in the result of the command, the plugin
 returns to its original behaviour (displaying the result of the command).
 
+[*Deprecation Note]
+<click> is the former name of <imgclick>. It is deprecated but still
+supported, so existing scripts will continue to work. New scripts should use
+<imgclick>. Both names count as the same tag: in
+<img>a</img><img>b</img><click>x</click><imgclick>y</imgclick>, "x" runs for
+the first image and "y" for the second.
+
 [Repetitive Tags, Custom Order]
 The <txt>, <img>, <icon> and <bar> tags may each be used several times and in
 any order: they are displayed in the order they appear in the output, up to 9
@@ -83,7 +91,7 @@ in total. Further ones are ignored.
 [Click Tags]
 Click tags are matched to elements by count, not by position: the first
 <txtclick> applies to the first <txt>, the second <txtclick> to the second
-<txt>, and likewise <click> for <img>, <iconclick> for <icon> and <barclick>
+<txt>, and likewise <imgclick> for <img>, <iconclick> for <icon> and <barclick>
 for <bar>. For example, in
 
   <icon>a</icon><icon>b</icon><iconclick>cmd</iconclick>

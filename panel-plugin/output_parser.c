@@ -44,6 +44,9 @@ static const TagDef tags[] = {
     { "<icon>", "</icon>", TAG_ELEMENT, GENMON_ELEMENT_ICON },
     { "<bar>", "</bar>", TAG_ELEMENT, GENMON_ELEMENT_BAR },
     { "<txtclick>", "</txtclick>", TAG_CLICK, GENMON_ELEMENT_TXT },
+    { "<imgclick>", "</imgclick>", TAG_CLICK, GENMON_ELEMENT_IMG },
+    /* Deprecated <click> is kept for backwards compatibility. Both
+       spellings feed the same queue, in output order */
     { "<click>", "</click>", TAG_CLICK, GENMON_ELEMENT_IMG },
     { "<iconclick>", "</iconclick>", TAG_CLICK, GENMON_ELEMENT_ICON },
     { "<barclick>", "</barclick>", TAG_CLICK, GENMON_ELEMENT_BAR },
