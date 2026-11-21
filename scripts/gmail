@@ -82,7 +82,7 @@ fi
 if [ $num_messages -gt 0 ]
 then
     echo "<img>$ICON_FILE</img>
-    <click>$EMAILAPP</click>
+    <imgclick>$EMAILAPP</imgclick>
     <tool>$num_messages new message(s)
     
 $toolstr
@@ -90,7 +90,7 @@ $toolstr
 Last checked: $last_checked</tool>"
 else
     echo "<img>$ICON_FILE</img>
-    <click>$EMAILAPP</click>
+    <imgclick>$EMAILAPP</imgclick>
     <tool>No new mail
     
 Last checked: $last_checked</tool>"
