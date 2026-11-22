@@ -239,7 +239,7 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
                 for (j = 0; j < RD_WR; j++)
                     if (aaiPipe[i][j] > STDERR_FILENO)
                         close (aaiPipe[i][j]);
-            
+
             /* Execute the given command */
             execvp (argv[0], argv);
             ReportErrno (aiExec[WR]);

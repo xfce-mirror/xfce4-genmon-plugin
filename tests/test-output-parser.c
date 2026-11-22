@@ -50,7 +50,7 @@ test_legacy (void)
 static void
 test_plain (void)
 {
-	/* Test plain text and <txt> */
+    /* Test plain text and <txt> */
     GenmonOutput *o = genmon_output_parse ("plain & <text>", TEST_MAX_ELEMENTS);
     g_assert_true (o->plain);
     g_assert_cmpuint (o->elements->len, ==, 1);
@@ -73,7 +73,7 @@ test_plain (void)
 static void
 test_tool_only (void)
 {
-	/* Tooltip test */
+    /* Tooltip test */
     GenmonOutput *o = genmon_output_parse ("<tool>tip</tool>", TEST_MAX_ELEMENTS);
     g_assert_false (o->plain);
     g_assert_cmpuint (o->elements->len, ==, 0);
@@ -84,7 +84,7 @@ test_tool_only (void)
 static void
 test_order (void)
 {
-	/* Element order test */
+    /* Element order test */
     GenmonOutput *o = genmon_output_parse ("<bar>10</bar>junk<txt>a</txt><icon>x</icon><img>p</img><txt>b</txt>", TEST_MAX_ELEMENTS);
     g_assert_cmpuint (o->elements->len, ==, 5);
     assert_el (o, 0, GENMON_ELEMENT_BAR, "10", NULL);
@@ -174,7 +174,7 @@ test_click_placeholder (void)
 static void
 test_max (void)
 {
-	/* Test max elements allowed */
+    /* Test max elements allowed */
     GString *s = g_string_new (NULL);
     GenmonOutput *o;
     guint i;
@@ -194,7 +194,7 @@ test_max (void)
 static void
 test_join (void)
 {
-	/* Test joining of separae CSS elements */
+    /* Test joining of separae CSS elements */
     GenmonOutput *o = genmon_output_parse ("<tool>one</tool><txt>t</txt><css>a{}</css><tool>two</tool><css>b{}</css>", TEST_MAX_ELEMENTS);
     g_assert_cmpstr (o->tool, ==, "one\ntwo");
     g_assert_cmpstr (o->css, ==, "a{}\nb{}");

@@ -25,10 +25,10 @@
 #include "xfce-revision.h"
 #endif
 
-#include "cmdspawn.h" 
-#include "config_gui.h" 
-#include "output_parser.h" 
-#include "slots.h" 
+#include "cmdspawn.h"
+#include "config_gui.h"
+#include "output_parser.h"
+#include "slots.h"
 
 #include <gtk/gtk.h>
 #include <libxfce4panel/libxfce4panel.h>
@@ -79,7 +79,7 @@ typedef struct monitor_t
     /* Plugin monitor */
     GtkWidget *wEventBox;
     GtkWidget *wBox;
-    GtkWidget *wImgBox;  /* holds the output elements, in order */
+    GtkWidget *wImgBox; /* holds the output elements, in order */
     GtkWidget *wTitle;
     GenmonSlots *poSlots;
     GtkCssProvider *cssProvider;
@@ -190,7 +190,7 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
     poOutput = genmon_output_parse (p_poPlugin->acValue, GENMON_MAX_ELEMENTS);
     genmon_slots_update (poMonitor->poSlots, poOutput);
- 
+
     /* Test if a ToolTip is given, otherwise describe the last run with callback */
     g_clear_pointer (&poMonitor->tooltipMarkup, g_free);
     if (poOutput->tool)
@@ -636,15 +636,15 @@ About (XfcePanelPlugin *plugin)
 #else
     gtk_show_about_dialog (NULL,
 #endif
-                           "logo-icon-name", "org.xfce.genmon",
-                           "license", xfce_get_license_text (XFCE_LICENSE_TEXT_GPL),
-                           "version", VERSION_FULL,
-                           "program-name", PACKAGE,
-                           "comments", _("Cyclically spawns a script/program, captures its output, and displays it in the panel"),
-                           "website", "https://docs.xfce.org/panel-plugins/xfce4-genmon-plugin",
-                           "copyright", "Copyright \302\251 2005-" COPYRIGHT_YEAR " The Xfce development team",
-                           "authors", auth,
-                           NULL);
+        "logo-icon-name", "org.xfce.genmon",
+        "license", xfce_get_license_text (XFCE_LICENSE_TEXT_GPL),
+        "version", VERSION_FULL,
+        "program-name", PACKAGE,
+        "comments", _("Cyclically spawns a script/program, captures its output, and displays it in the panel"),
+        "website", "https://docs.xfce.org/panel-plugins/xfce4-genmon-plugin",
+        "copyright", "Copyright \302\251 2005-" COPYRIGHT_YEAR " The Xfce development team",
+        "authors", auth,
+        NULL);
 }
 
 /**************************************************************/
