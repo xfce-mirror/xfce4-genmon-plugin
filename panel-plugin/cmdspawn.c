@@ -103,6 +103,19 @@ SetExecError (GError **error, const char *cmd, int err)
 
 /**********************************************************************/
 static void
+ClosePipes (int p[2][2])
+/**********************************************************************/
+/* Close both ends of the stdout and stderr pipes (error paths) */
+{
+    close (p[0][0]);
+    close (p[0][1]);
+    close (p[1][0]);
+    close (p[1][1]);
+} // ClosePipes()
+
+
+/**********************************************************************/
+static void
 ReportErrno (int fd)
 /**********************************************************************/
 /* Child: send errno to the parent through the exec-status pipe */
@@ -114,6 +127,8 @@ ReportErrno (int fd)
         n = write (fd, &err, sizeof (err));
     while (n == -1 && errno == EINTR);
 } // ReportErrno()
+
+
 
 /**********************************************************************/
 char *
@@ -146,7 +161,7 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
     struct pollfd aoPoll[OUT_ERR];
     GString *aoBuf[OUT_ERR];
     int nOpen;
-    int i, j;
+    int i, j, k;
     size_t len;
     char *str = NULL;
 
@@ -174,17 +189,25 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
     }
     /* Close-on-exec: a successful exec closes the write end, so the parent
        reads end-of-file; a failed one sends errno first */
-    if (pipe (aiExec) == -1
-        || fcntl (aiExec[RD], F_SETFD, FD_CLOEXEC) == -1
-        || fcntl (aiExec[WR], F_SETFD, FD_CLOEXEC) == -1)
+    k = pipe (aiExec);
+    if (k == 0
+        && (fcntl (aiExec[RD], F_SETFD, FD_CLOEXEC) == -1
+            || fcntl (aiExec[WR], F_SETFD, FD_CLOEXEC) == -1))
+    {
+        int err = errno;
+
+        close (aiExec[RD]);
+        close (aiExec[WR]);
+        errno = err;
+        k = -1;
+    }
+    if (k == -1)
     {
         g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FAILED,
                      _("Failed to create pipe for communicating with child process (%s)"),
                      g_strerror (errno));
         perror ("pipe()");
-        for (i = 0; i < OUT_ERR; i++)
-            for (j = 0; j < RD_WR; j++)
-                close (aaiPipe[i][j]);
+        ClosePipes (aaiPipe);
         return NULL;
     }
 
@@ -194,9 +217,7 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
             g_set_error (error, G_SPAWN_ERROR, G_SPAWN_ERROR_FORK,
                          _("Failed to fork (%s)"), g_strerror (errno));
             perror ("fork()");
-            for (i = 0; i < OUT_ERR; i++)
-                for (j = 0; j < RD_WR; j++)
-                    close (aaiPipe[i][j]);
+            ClosePipes (aaiPipe);
             close (aiExec[RD]);
             close (aiExec[WR]);
             return (NULL);
@@ -205,18 +226,20 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
             for (i = 0; i < OUT_ERR; i++)
             {
                 j = i + 1; // stdout/stderr file descriptor
-                if (dup2 (aaiPipe[i][WR], j) != j)
+                k = dup2 (aaiPipe[i][WR], j);
+                if (k != j)
                 {
                     ReportErrno (aiExec[WR]);
                     _exit (127);
                 }
+            }
             /* Don't leak the pipe descriptors to the command or to
                potential long-lived grandchildren. */
             for (i = 0; i < OUT_ERR; i++)
                 for (j = 0; j < RD_WR; j++)
                     if (aaiPipe[i][j] > STDERR_FILENO)
                         close (aaiPipe[i][j]);
-            }
+            
             /* Execute the given command */
             execvp (argv[0], argv);
             ReportErrno (aiExec[WR]);
@@ -226,7 +249,7 @@ genmon_Spawn (char **argv, int *wait_status, GError **error)
     for (i = 0; i < OUT_ERR; i++)
         close (aaiPipe[i][WR]); /* close write end of pipes in parent */
 
-    /* If exec succeeds, return as soon as it has so to not block on the 
+    /* If exec succeeds, return as soon as it has so to not block on the
        output pipes */
     close (aiExec[WR]);
     do
