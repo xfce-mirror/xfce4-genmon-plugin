@@ -19,8 +19,8 @@ PASSWORD="xxxxxxxx"
   # timezone
 TIMEZONE="Canada/Eastern"
   # icons
-NOMAIL="/home/toz/.icons/mail.png"
-NEWMAIL="/home/toz/.icons/mail-new.png"
+NOMAIL="/home/user/.icons/mail.png"
+NEWMAIL="/home/user/.icons/mail-new.png"
 NOTIFICATION_ICON="/home/toz/.icons/aol_mail.png"
   # your email application (activated on click)
 EMAILAPP="thunderbird"

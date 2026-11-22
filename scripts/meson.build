@@ -5,11 +5,12 @@ scripts = [
   'migrate_to_xfconf.sh',
   'monBandwidth',
   'monBat',
+  'monCores',
   'monCPU',
-  'monTime',
   'monUSB',
   'monWIFI',
   'sysstat',
+  'weather',
 ]
 
 scripts += configure_file(
