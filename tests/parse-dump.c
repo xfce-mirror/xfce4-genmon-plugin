@@ -16,6 +16,7 @@
 #include "output_parser.h"
 
 #include <stdio.h>
+#include <string.h>
 
 /* Mirrors GENMON_MAX_ELEMENTS in panel-plugin/main.c */
 #define MAX_ELEMENTS 9
@@ -35,13 +36,13 @@ main (void)
     while ((n = fread (buf, 1, sizeof (buf), stdin)) > 0)
         g_string_append_len (in, buf, n);
 
-    /* Strip one trailing newline, and show "error" instead
-       of empty output */
+    /* Strip one trailing newline, and show "No output" instead
+       of empty output (or only whitespace) */
     if (in->len && in->str[in->len - 1] == '\n')
         g_string_truncate (in, in->len - 1);
-    if (in->len == 0)
+    if (in->str[strspn (in->str, " \t\n\r\f\v")] == '\0')
     {
-        printf ("empty output: the panel shows \"error\"\n");
+        printf ("no output: the panel shows \"No output\"\n");
         g_string_free (in, TRUE);
         return 0;
     }

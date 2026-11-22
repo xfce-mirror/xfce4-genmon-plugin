@@ -40,7 +40,6 @@
 #include <xfconf/xfconf.h>
 
 #define PLUGIN_NAME "GenMon"
-#define ERROR_TEXT "error"
 
 static const guint GENMON_MAX_ELEMENTS = 9; /* the max elements on a genmon plugin */
 
@@ -120,6 +119,19 @@ run_clear (run_t *run)
 }
 
 /**************************************************************/
+static gboolean
+has_text (const char *s)
+/* TRUE if string is not NULL and holds something other than
+   white space, else FALSE (no displayable content) */
+{
+    if (s)
+        for (; *s; s++)
+            if (!g_ascii_isspace (*s))
+                return TRUE;
+    return FALSE;
+}
+
+/**************************************************************/
 static gchar *
 describe_run (const param_t *conf, const run_t *run)
 {
@@ -171,7 +183,7 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     else
         p_poPlugin->acValue = NULL;
 
-    poRun->printed = p_poPlugin->acValue && p_poPlugin->acValue[0];
+    poRun->printed = has_text (p_poPlugin->acValue);
 
     /* create a genmon_failed style class for failed runs of the command */
     if (poRun->failure)
@@ -181,11 +193,21 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
         gtk_style_context_remove_class (gtk_widget_get_style_context (poMonitor->wBox),
                                         "genmon_failed");
 
-    /* If the command fails or outputs nothing, display ERROR_TEXT */
-    if (!p_poPlugin->acValue || !p_poPlugin->acValue[0])
+    /* If there is no output, say why. The panel must never be left empty, or
+       without a label that could not be right-clicked */
+    if (!poRun->printed)
     {
+        const char *text;
+
+        if (!poRun->started)
+            text = _("No command");
+        else if (poRun->failure)
+            text = _("Error");
+        else
+            text = _("No output");
+
         g_free (p_poPlugin->acValue);
-        p_poPlugin->acValue = g_strdup (ERROR_TEXT);
+        p_poPlugin->acValue = g_strdup_printf (" %s ", text);
     }
 
     poOutput = genmon_output_parse (p_poPlugin->acValue, GENMON_MAX_ELEMENTS);
@@ -194,7 +216,25 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
     /* Test if a ToolTip is given, otherwise describe the last run with callback */
     g_clear_pointer (&poMonitor->tooltipMarkup, g_free);
     if (poOutput->tool)
-        poMonitor->tooltipMarkup = genmon_escape_ampersands (poOutput->tool);
+    {
+        gchar *tool = genmon_escape_ampersands (poOutput->tool);
+
+        /* If the cmd issues a failed status (exit code or signal) and there is
+           a user tooltip, the failure message would not display. Therefore, add
+           it after a blank line, or show it alone if the script asked for no tooltip */
+        if (poRun->failure)
+        {
+            gchar *reason = g_markup_escape_text (poRun->failure->message, -1);
+
+            poMonitor->tooltipMarkup = tool[0] ? g_strconcat (tool, "\n\n", reason, NULL)
+                                               : g_strdup (reason);
+            g_free (reason);
+            g_free (tool);
+        }
+        else
+            poMonitor->tooltipMarkup = tool;
+    }
+
     gtk_widget_trigger_tooltip_query (poMonitor->wEventBox);
 
     /* Test if CSS is given */

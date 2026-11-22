@@ -144,8 +144,6 @@ Example:
 	tool:     (none)
 	css:      (none)
 
-It will report empty output as the "error" the panel would show.
-
 Note: parse-dump reads standard output only. The plugin shows a command's
 standard error when its standard output is empty, so for a script that
 writes only to standard error, pipe both: script.sh 2>&1 | ...

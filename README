@@ -39,10 +39,14 @@ You are encouraged to delete the installed libgenmon.la
 Use GenMon for invoking the provided "datetime" shell script.
 Then the current date/time should be continuously updated in your panel.
 
-If the plugin displays "error" it means that the spawn of the command has
-failed, or that the command printed nothing. If the command prints nothing on
-stdout but something on stderr, the stderr text is displayed instead.
-Hover over the plugin to see the reason in its tooltip.
+When there is nothing to display, the plugin will tell you why:
+  "No command"  no command has been set (e.g. a newly added plugin)
+  "Error"       the command could not be run, or it failed without
+                printing anything
+  "No output"   the command succeeded but printed nothing, or only white space
+If the command prints nothing on stdout but something on stderr, the stderr
+text is displayed instead. Hover over the plugin to see the details in its
+tooltip.
 
 5 -	New Features
 	-----------
@@ -159,10 +163,11 @@ properties screen and on the Items tab, hover your mouse over the genmon plugin 
 GTK3 CSS styling capabilites have been enhanced. Please refer to the 'CSS Styling.txt' document for more information.
 
 The genmon_failed style class:
-If the last run of the genmon script fails, the main container will expose a genmon_failed CSS class. A run will fail 
+If the last run of the genmon script fails, the main container will expose a genmon_failed CSS class. A run will fail
 if the command cannot be parsed or run, exits with a non-zero status, or is terminated by a signal. The class is removed
-after a successful run or when no command is set, and applies even with a script's <tool> tooltip. As an
-example, add this to ~/.config/gtk-3.0/gtk.css for a red background on failure:
+after a successful run or when no command is set. When a failed run prints a <tool> tooltip, the exit status is added to
+it after a blank line (or shown alone if the tooltip is empty). As an example, add this to ~/.config/gtk-3.0/gtk.css
+for a red background on failure:
 
     .genmon_failed { background-color: red; }
 
