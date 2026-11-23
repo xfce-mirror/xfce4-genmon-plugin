@@ -433,7 +433,6 @@ genmon_create_control (XfcePanelPlugin *plugin)
 } /* genmon_create_control() */
 
 /**************************************************************/
-
 static void
 genmon_free (XfcePanelPlugin *plugin, genmon_t *poPlugin)
 /* Plugin API */
@@ -456,10 +455,9 @@ genmon_free (XfcePanelPlugin *plugin, genmon_t *poPlugin)
     run_clear (&poPlugin->oRun);
     g_free (poPlugin);
     xfconf_shutdown ();
-} /* genmon_free() */
+}
 
 /**************************************************************/
-
 static int
 SetMonitorFont (void *p_pvPlugin)
 /* set the font to use for output */
@@ -490,10 +488,9 @@ SetMonitorFont (void *p_pvPlugin)
     g_free (css);
 
     return (0);
-} /* SetMonitorFont() */
+}
 
 /**************************************************************/
-
 /* Configuration Keywords */
 #define CONF_USE_LABEL "/use-label"
 #define CONF_LABEL_TEXT "/text"
@@ -504,7 +501,6 @@ SetMonitorFont (void *p_pvPlugin)
 
 
 /**************************************************************/
-
 static void
 genmon_read_config (XfcePanelPlugin *plugin, genmon_t *poPlugin)
 /* Plugin API */
@@ -564,7 +560,6 @@ genmon_read_config (XfcePanelPlugin *plugin, genmon_t *poPlugin)
 } /* genmon_read_config() */
 
 /**************************************************************/
-
 static void
 genmon_write_config (XfcePanelPlugin *plugin, genmon_t *poPlugin)
 /* Plugin API */
@@ -600,10 +595,9 @@ genmon_write_config (XfcePanelPlugin *plugin, genmon_t *poPlugin)
     property = g_strconcat (poPlugin->property_base, CONF_FONT, NULL);
     xfconf_channel_set_string (poPlugin->channel, property, poConf->acFont);
     g_free (property);
-} /* genmon_write_config() */
+}
 
 /**************************************************************/
-
 static void
 SetCmd (GtkWidget *p_wTF, void *p_pvPlugin)
 /* GUI callback setting the command to be spawn, whose output will
@@ -617,10 +611,9 @@ SetCmd (GtkWidget *p_wTF, void *p_pvPlugin)
 
     g_free (poConf->acCmd);
     poConf->acCmd = g_strdup (pcCmd);
-} /* SetCmd() */
+}
 
 /**************************************************************/
-
 static void
 ToggleTitle (GtkWidget *p_w, void *p_pvPlugin)
 /* GUI callback turning on/off the monitor bar legend */
@@ -636,10 +629,9 @@ ToggleTitle (GtkWidget *p_w, void *p_pvPlugin)
     gtk_widget_set_sensitive (GTK_WIDGET (poGUI->wTF_Title),
                               poConf->fTitleDisplayedtmp);
 
-} /* ToggleTitle() */
+}
 
 /**************************************************************/
-
 static void
 ToggleSingleRow (GtkWidget *p_w, void *p_pvPlugin)
 /* GUI callback turning on/off single-row support */
@@ -652,10 +644,9 @@ ToggleSingleRow (GtkWidget *p_w, void *p_pvPlugin)
     poConf->fSingleRowEnabledtmp =
         gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (p_w));
 
-} /* ToggleSingleRow() */
+}
 
 /**************************************************************/
-
 static void
 SetLabel (GtkWidget *p_wTF, void *p_pvPlugin)
 /* GUI callback setting the legend of the monitor */
@@ -670,10 +661,9 @@ SetLabel (GtkWidget *p_wTF, void *p_pvPlugin)
     g_free (poConf->acTitle);
     poConf->acTitle = g_strdup (acTitle);
     gtk_label_set_text (GTK_LABEL (poMonitor->wTitle), poConf->acTitle);
-} /* SetLabel() */
+}
 
 /**************************************************************/
-
 static void
 SetPeriod (GtkWidget *p_wSc, void *p_pvPlugin)
 /* Set the update period - To be used by the timer */
@@ -689,10 +679,9 @@ SetPeriod (GtkWidget *p_wSc, void *p_pvPlugin)
 
     /* Show warning icon if period is set to 0 */
     gtk_widget_set_visible (poGUI->wIM_PeriodWarning, poConf->iPeriod_mstmp == 0);
-} /* SetPeriod() */
+}
 
 /**************************************************************/
-
 static void
 UpdateConf (struct genmon_t *poPlugin)
 /* Called back when the configuration/options window is closed */
@@ -707,10 +696,9 @@ UpdateConf (struct genmon_t *poPlugin)
     SetLabel (poGUI->wTF_Title, poPlugin);
     SetMonitorFont (poPlugin);
     SetTimer (poPlugin);
-} /* UpdateConf() */
+}
 
 /**************************************************************/
-
 static void
 About (XfcePanelPlugin *plugin)
 /* GUI callback to create about dialog */
@@ -741,7 +729,6 @@ About (XfcePanelPlugin *plugin)
 }
 
 /**************************************************************/
-
 static void
 ChooseFont (GtkWidget *p_wPB, void *p_pvPlugin)
 /* font selection dialog */
@@ -773,10 +760,9 @@ ChooseFont (GtkWidget *p_wPB, void *p_pvPlugin)
         }
     }
     gtk_widget_destroy (wDialog);
-} /* ChooseFont() */
+}
 
 /**************************************************************/
-
 static void
 ChooseFile (GtkWidget *p_wPB, void *p_pvPlugin)
 /* file/command selection dialog */
@@ -812,10 +798,9 @@ ChooseFile (GtkWidget *p_wPB, void *p_pvPlugin)
         }
     }
     gtk_widget_destroy (wDialog);
-} /* ChooseFile() */
+}
 
 /**************************************************************/
-
 static void
 genmon_dialog_response (GtkWidget *dlg, int response, genmon_t *genmon)
 /* handle configuration dialog response */
@@ -887,10 +872,9 @@ genmon_dialog_response (GtkWidget *dlg, int response, genmon_t *genmon)
     }
 
     gtk_widget_destroy (dlg);
-}
+} /* genmon_dialog_response () */
 
 /**************************************************************/
-
 static void
 genmon_create_options (XfcePanelPlugin *plugin,
                        genmon_t *poPlugin)
@@ -977,7 +961,6 @@ genmon_create_options (XfcePanelPlugin *plugin,
 } /* genmon_create_options() */
 
 /**************************************************************/
-
 static void
 genmon_set_orientation (XfcePanelPlugin *plugin,
                         GtkOrientation p_iOrientation,
@@ -1009,7 +992,7 @@ genmon_set_orientation (XfcePanelPlugin *plugin,
     genmon_slots_relayout (poMonitor->poSlots);
     SetMonitorFont (poPlugin);
 
-} /* genmon_set_orientation() */
+}
 
 /**************************************************************/
 static gboolean
@@ -1022,7 +1005,7 @@ genmon_set_size (XfcePanelPlugin *plugin, int size, genmon_t *poPlugin)
     genmon_slots_relayout (poPlugin->oMonitor.poSlots);
 
     return TRUE;
-} /* genmon_set_size() */
+}
 
 /**************************************************************/
 // call: xfce4-panel --plugin-event=genmon-X:refresh:bool:true
@@ -1050,7 +1033,7 @@ genmon_remote_event (XfcePanelPlugin *plugin,
     }
 
     return FALSE;
-} /* genmon_remote_event() */
+}
 
 /**************************************************************/
 static void
@@ -1065,7 +1048,7 @@ genmon_add_menu_item (XfcePanelPlugin *plugin,
     gtk_widget_show (menu_item);
     g_signal_connect (G_OBJECT (menu_item), "activate", callback, user_data);
     xfce_panel_plugin_menu_insert_item (plugin, GTK_MENU_ITEM (menu_item));
-} /* genmon_add_menu_item() */
+}
 
 /**************************************************************/
 static void
@@ -1074,7 +1057,7 @@ genmon_update_now_clicked_cb (GtkMenuItem *mi,
 {
     /* Let the menu close first */
     RefreshSoon (genmon);
-} /* genmon_update_now_clicked_cb() */
+}
 
 /**************************************************************/
 static gboolean
@@ -1116,7 +1099,7 @@ genmon_query_tooltip_cb (GtkWidget *widget,
     g_free (markup);
     g_free (text);
     return TRUE;
-} /* genmon_query_tooltip_cb() */
+}
 
 /**************************************************************/
 static void
@@ -1177,6 +1160,7 @@ genmon_construct (XfcePanelPlugin *plugin)
 
     DisplayCmdOutput (genmon);
     SetTimer (genmon);
-}
+} /* genmon_construct() */
 
+/**************************************************************/
 XFCE_PANEL_PLUGIN_REGISTER (genmon_construct)
