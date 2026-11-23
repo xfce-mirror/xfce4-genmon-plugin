@@ -250,17 +250,44 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 
 /**************************************************************/
 
+/* Space between successive runs so the plugin has time to redraw and handle input */
+#define MIN_GAP_MS 50
+
 static gboolean
 Timer (gpointer user_data)
-/* on timer event, recreate output */
+/* On timer event, recreate output/set next timer
+   1. run the script (DisplayCmdOutput)
+   2. add a new calculated one-shot timeout (iTimerId)
+   3. destroy the old source (G_SOURCE_REMOVE) */
 {
     struct genmon_t *poPlugin = user_data;
+    guint32 period = poPlugin->oConf.oParam.iPeriod_ms;
+    guint id = poPlugin->iTimerId;
+    gint64 start = g_get_monotonic_time ();
+    guint32 elapsed, delay;
 
     DBG ("\n");
 
     DisplayCmdOutput (poPlugin);
 
-    return TRUE;
+    /* If the timer was manually reset, leave it as it is */
+    if (poPlugin->iTimerId != id)
+        return G_SOURCE_REMOVE;
+
+   /* To prevent resource starvation, if cmd runs take longer than cycle period,
+      only schedule the next run once previous run has completed. */
+    poPlugin->iTimerId = 0;
+    if (period > 0)
+    {
+        elapsed = (guint32) MIN ((g_get_monotonic_time () - start) / 1000, G_MAXUINT32);
+        if (elapsed < period)
+            delay = MAX (period - elapsed, MIN_GAP_MS);
+        else
+            delay = period;
+        poPlugin->iTimerId = g_timeout_add (delay, Timer, poPlugin);
+    }
+
+    return G_SOURCE_REMOVE;
 }
 
 static void
