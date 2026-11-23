@@ -102,6 +102,7 @@ typedef struct genmon_t
     XfconfChannel *channel;
     const gchar *property_base;
     guint iTimerId; /* Cyclic update */
+    guint iRefreshId; /* Pending run requested from a dialog or menu */
     struct conf_t oConf;
     struct monitor_t oMonitor;
     char *acValue; /* Commandline resulting string */
@@ -249,10 +250,10 @@ DisplayCmdOutput (struct genmon_t *p_poPlugin)
 } /* DisplayCmdOutput() */
 
 /**************************************************************/
-
 /* Space between successive runs so the plugin has time to redraw and handle input */
 #define MIN_GAP_MS 50
 
+/**************************************************************/
 static gboolean
 Timer (gpointer user_data)
 /* On timer event, recreate output/set next timer
@@ -290,6 +291,30 @@ Timer (gpointer user_data)
     return G_SOURCE_REMOVE;
 }
 
+/**************************************************************/
+static gboolean
+RefreshIdle (gpointer user_data)
+/* Run the command requested by RefreshSoon() */
+{
+    struct genmon_t *poPlugin = user_data;
+
+    poPlugin->iRefreshId = 0;
+    DisplayCmdOutput (poPlugin);
+
+    return G_SOURCE_REMOVE;
+}
+
+/**************************************************************/
+static void
+RefreshSoon (struct genmon_t *poPlugin)
+/* Run command when main loop is idle (should allow dialog/menu to
+   close first) */
+{
+    if (!poPlugin->iRefreshId)
+        poPlugin->iRefreshId = g_idle_add (RefreshIdle, poPlugin);
+}
+
+/**************************************************************/
 static void
 SetTimer (struct genmon_t *poPlugin)
 /* create timer, set function to run */
@@ -417,6 +442,7 @@ genmon_free (XfcePanelPlugin *plugin, genmon_t *poPlugin)
     DBG ("\n");
 
     g_clear_handle_id (&poPlugin->iTimerId, g_source_remove);
+    g_clear_handle_id (&poPlugin->iRefreshId, g_source_remove);
     g_free (poPlugin->oConf.oParam.acCmd);
     g_free (poPlugin->oConf.oParam.acFiletmp);
     g_free (poPlugin->oConf.oParam.acTitle);
@@ -846,8 +872,8 @@ genmon_dialog_response (GtkWidget *dlg, int response, genmon_t *genmon)
 
         UpdateConf (genmon);
         genmon_write_config (genmon->plugin, genmon);
-        /* Do not wait the next timer to update display */
-        DisplayCmdOutput (genmon);
+        /* Close dialog first, then update */
+        RefreshSoon (genmon);
     }
     else
     {
@@ -1046,8 +1072,9 @@ static void
 genmon_update_now_clicked_cb (GtkMenuItem *mi,
                               genmon_t *genmon)
 {
-    DisplayCmdOutput (genmon);
-} /* genmon_add_menu_item() */
+    /* Let the menu close first */
+    RefreshSoon (genmon);
+} /* genmon_update_now_clicked_cb() */
 
 /**************************************************************/
 static gboolean
