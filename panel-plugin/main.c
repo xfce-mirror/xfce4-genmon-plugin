@@ -275,8 +275,8 @@ Timer (gpointer user_data)
     if (poPlugin->iTimerId != id)
         return G_SOURCE_REMOVE;
 
-   /* To prevent resource starvation, if cmd runs take longer than cycle period,
-      only schedule the next run once previous run has completed. */
+    /* To prevent resource starvation, if cmd runs take longer than cycle period,
+       only schedule the next run once previous run has completed. */
     poPlugin->iTimerId = 0;
     if (period > 0)
     {
@@ -628,7 +628,6 @@ ToggleTitle (GtkWidget *p_w, void *p_pvPlugin)
         gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (p_w));
     gtk_widget_set_sensitive (GTK_WIDGET (poGUI->wTF_Title),
                               poConf->fTitleDisplayedtmp);
-
 }
 
 /**************************************************************/
@@ -643,7 +642,6 @@ ToggleSingleRow (GtkWidget *p_w, void *p_pvPlugin)
 
     poConf->fSingleRowEnabledtmp =
         gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (p_w));
-
 }
 
 /**************************************************************/
@@ -991,7 +989,6 @@ genmon_set_orientation (XfcePanelPlugin *plugin,
 
     genmon_slots_relayout (poMonitor->poSlots);
     SetMonitorFont (poPlugin);
-
 }
 
 /**************************************************************/
