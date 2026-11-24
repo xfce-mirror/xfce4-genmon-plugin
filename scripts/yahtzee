@@ -1,0 +1,22 @@
+#!/bin/sh
+# Description: Simple genmon script that mimics a Yahtzee dice roll.
+#    Demonstrates repeating <img>/<imgclick> elements.
+
+# --- Settings ----------------------------------------------------------------
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+SCRIPT_NAME=$(basename "$0")
+PLUGIN_ID=$(xfconf-query -c xfce4-panel -lv |
+	awk -F'[-/]' -v s="$SCRIPT_NAME" '$5 ~ /^command/ && index($0, s) { print $4; exit }')
+
+# --- Get the data ------------------------------------------------------------
+# Five dice. Seed with time + PID so two clicks in the same second differ.
+SEED=$(( $(date +%s) + $$ ))
+DICE=$(awk -v seed="$SEED" 'BEGIN { srand(seed); for (i = 0; i < 5; i++) print int(rand() * 6) + 1 }')
+
+# --- Show it -----------------------------------------------------------------
+for d in $DICE; do
+	printf '<img>%s/dice/%s.png</img>' "$SCRIPT_DIR" "$d"
+	printf '<imgclick>xfce4-panel --plugin-event=genmon-%s:refresh:bool:true</imgclick>' "$PLUGIN_ID"
+done
+
+exit 0
