@@ -149,8 +149,9 @@ on the internet.
 
 [Plugin-event Support]
 The xfce4-genmon-plugin supports xfce4-panel plugin-event functionality. Currently it only supports the 
-"refresh" action which resets the timer and causes the associated command to execute again. You can use this 
-command remotely or at the end of a script to force the panel plugin to refresh.
+"refresh" action, which runs the associated command again straight away. It does not reset the timer. The next
+scheduled run happens at its usual time. You can use this command remotely or at the end of a script to force the
+panel plugin to refresh.
 
 To refresh the plugin, issue the command:
 
@@ -174,7 +175,16 @@ for a red background on failure:
 A script's <css> reaches the class only through a descendant selector, such as .genmon_failed .genmon_value.
 
 [Configuration Dialog]
-To close the configuration dialog without saving any changes (and not firing off the timer) click on the X in the titlebar window
+To close the configuration dialog without saving any changes (and not firing off the timer) click on the X in the titlebar window.
+Clicking 'Save' closes the dialog first, then runs the command and restarts the cycle. Likewise, "Update Now" lets its menu
+close before the command runs.
+
+[Timing and Long-running Commands]
+The plugin waits for the command to finish on every run, and does not respond (redraw, tooltip, clicks) while it waits.
+A command that finishes within the period runs once per period, counted from the start of each run. A command that
+takes longer than the period is followed by a full period's pause before it runs again allowing the plugin to redraw and
+handle input between runs. For example, a 6 second script with a 5 second period runs every 11 seconds.
+Performance hints - keep commands fast, cache slow data, and use "timeout" for commands that might hang.
 
 [Additional Notes]
 The <icon></icon> and <iconclick></iconclick> elements are useful for displaying an icon from the current icon theme.
