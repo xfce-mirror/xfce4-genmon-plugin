@@ -12,12 +12,24 @@ LOCATION=""
 UNITS=""
 # Seconds to wait for wttr.in before giving up
 TIMEOUT=10
+# Whether to remove leading '+' and convert '-0' to '0' in panel temperature or not
+TIDY=1
 
 # ---------------------------------------------------------------------------
 
-# Escape text for Pango markup
+# Escape text for Pango markup; also remove '+' from in front of positive temperature
+# and convert '-0' to just '0'
 esc () {
     printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
+# Tidy temperatures for the panel: "+5°C" -> "5°C", "-0°C" -> "0°C"
+tidy () {
+    if [ $TIDY -eq 1 ]; then
+        printf '%s' "$1" | sed -e 's/+\([0-9]\)/\1/g' -e 's/-0\([^0-9]\)/0\1/g'
+    else
+        printf '%s' "$1"
+    fi
 }
 
 # Download a URL with whichever tool is installed
@@ -64,7 +76,7 @@ report=$(download "https://wttr.in/$place?TF$UNITS" 2>/dev/null |
          sed "s/${ESC}\[[0-9;]*[A-Za-z]//g")
 
 # do the genmon
-printf '<txt>%s</txt>' "$(esc "$weather")"
+printf '<txt>%s</txt>' "$(esc "$(tidy "$weather")")"
 printf '<tool><small><tt>%s</tt></small></tool>\n' "$(esc "$report")"
 
 exit 0
