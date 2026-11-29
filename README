@@ -194,7 +194,9 @@ In addition, it supports the following functionality:
    - it supports light/dark symbolic icon auto-colour changes
 
 To change the color of the progress bar you can use the CSS tag like so:
-echo "<css>progressbar.genmon_progressbar progress { background-color: #fc9b0a }</css>"
+echo "<css>progressbar.genmon_progressbar progress { background-image: none; background-color: #fc9b0a }</css>"
+(background-image: none is needed with themes that draw the bar with a gradient, which would hide the colour.)
+To style one element of several, see 'CSS Styling.txt'.
 
 6 -	Bugs
 	----

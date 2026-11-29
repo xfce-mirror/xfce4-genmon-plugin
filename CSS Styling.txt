@@ -29,9 +29,35 @@ The genmon plugin layout is as such:
 
 Since several elements of the same kind can be displayed, a class such as
 .genmon_value styles all of them. To style a single element, use a positional
-selector on the container; positions count displayed elements only. For
-example, to colour the second element when it is a text:
-   .genmon_imagebox > label:nth-child(2) { color: #e00000; }
+selector on the container. Positions count displayed elements only, of every
+type together (GTK 3 CSS has no :nth-of-type). Select the position itself, so
+the rule works whether the element is plain or clickable (a clickable element
+is a button that contains it):
+
+   /* 1st element, a text: the colour is passed on to the label */
+   .genmon_imagebox > :nth-child(1) { color: #e00000; }
+   /* 2nd element, a symbolic icon */
+   .genmon_imagebox > :nth-child(2) { color: #e00000; }
+   /* 3rd element, an image or full-colour icon (color has no effect on it) */
+   .genmon_imagebox > :nth-child(3) { opacity: 0.5; }
+   /* 4th element, a bar: style its parts, progress and trough */
+   .genmon_imagebox > :nth-child(4) progress { background-image: none; background-color: #e00000; }
+
+Positions move when a script leaves an element out. To style one element
+reliably, do it from the script's own <css> and count the elements as they
+are printed, for example:
+
+   n=0
+   n=$((n + 1)); printf '<icon>%s</icon>' "utilities-system-monitor"
+   if [ -r "$IMG" ]; then
+       n=$((n + 1)); printf '<img>%s</img>' "$IMG"
+   fi
+   n=$((n + 1)); printf '<bar>%s</bar>' "$CPU"; CPUBAR=$n
+   printf '<css>.genmon_imagebox > :nth-child(%s) progress { background-color: #d03030; }</css>' "$CPUBAR"
+
+In gtk.css, use positions only for scripts that always print the same
+elements in the same order. To limit a gtk.css rule to one plugin, start it
+with the plugin's name, for example #genmon-11 .genmon_value { ... }.
 
 Examples:
 
