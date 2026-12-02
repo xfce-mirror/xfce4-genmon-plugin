@@ -1,10 +1,10 @@
 #!/bin/sh
 #
 # genmon script: current weather from wttr.in, with wttr.in's text
-# report in the tooltip
+#    report in the tooltip
 # Runs on Linux and FreeBSD (and other POSIX systems) with curl, fetch or wget.
 
-# Settings ------------------------------------------------------------------
+# --- Settings ----------------------------------------------------------------
 
 # Enter your city or place, leave it blank to locate you by your IP.
 LOCATION=""
@@ -15,17 +15,16 @@ TIMEOUT=10
 # Whether to remove leading '+' and convert '-0' to '0' in panel temperature or not
 TIDY=1
 
-# ---------------------------------------------------------------------------
+# --- Get the data ------------------------------------------------------------
 
-# Escape text for Pango markup; also remove '+' from in front of positive temperature
-# and convert '-0' to just '0'
+# Escape text for Pango markup;
 esc () {
     printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
 }
 
-# Tidy temperatures for the panel: "+5°C" -> "5°C", "-0°C" -> "0°C"
+# Remove all '+' before digits, and '-' before a zero
 tidy () {
-    if [ $TIDY -eq 1 ]; then
+    if [ "${TIDY:-0}" -eq 1 ]; then
         printf '%s' "$1" | sed -e 's/+\([0-9]\)/\1/g' -e 's/-0\([^0-9]\)/0\1/g'
     else
         printf '%s' "$1"
@@ -51,7 +50,6 @@ fail () {
     exit 1
 }
 
-# Get the data
 place=$(printf '%s' "$LOCATION" | sed 's/ /+/g')
 url="https://wttr.in/$place?format=%l:+%c+%t+%C${UNITS:+&$UNITS}"
 
@@ -75,7 +73,8 @@ ESC=$(printf '\033')
 report=$(download "https://wttr.in/$place?TF$UNITS" 2>/dev/null |
          sed "s/${ESC}\[[0-9;]*[A-Za-z]//g")
 
-# do the genmon
+# --- Show it -----------------------------------------------------------------
+
 printf '<txt>%s</txt>' "$(esc "$(tidy "$weather")")"
 printf '<tool><small><tt>%s</tt></small></tool>\n' "$(esc "$report")"
 
