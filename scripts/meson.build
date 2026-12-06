@@ -1,6 +1,7 @@
 scripts = [
   'datetime',
   'dkspuse',
+  'genmon-music',
   'gmail',
   'migrate_to_xfconf.sh',
   'monBandwidth',
