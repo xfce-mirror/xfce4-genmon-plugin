@@ -62,7 +62,7 @@ msgstr "Раздобље (s)"
 
 #: panel-plugin/config_gui.c:125
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
-msgstr ""
+msgstr "Међувреме два узастопна јављања. Поставити на 0.00 за непонављање"
 
 #: panel-plugin/config_gui.c:131
 msgid "Tick to force plugin to use only one row"

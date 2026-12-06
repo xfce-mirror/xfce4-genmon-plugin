@@ -39,7 +39,7 @@ msgstr "Ievadiet palaižamo čaulas komandu, tad nospiediet <Enter>"
 
 #: panel-plugin/config_gui.c:92
 msgid "Press to select file..."
-msgstr "Nospiediet, lai izvēlētos failu..."
+msgstr "Nospiediet, lai izvēlētos datni..."
 
 #: panel-plugin/config_gui.c:94
 msgid "Label"
@@ -98,7 +98,7 @@ msgstr "Fonta izvēle"
 
 #: panel-plugin/main.c:1037
 msgid "File Selection"
-msgstr "Faila izvēle"
+msgstr "Datnes izvēle"
 
 #: panel-plugin/main.c:1039
 msgid "_Cancel"
