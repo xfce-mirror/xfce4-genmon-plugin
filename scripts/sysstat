@@ -1,61 +1,143 @@
-#!/bin/bash
+#!/bin/sh
 #
 # display available system resources as padded non-decimal percentage digits
 #   CPU = current cpu usage
 #   MEM = current memory in use percentage
 #   HD = current percentage of hard drive in use
+# Runs on Linux and the BSD.
+# ***Don't set the period cycle to less that 1 second - reccomend 5s
 
+# Enter icon name if you want an icon displayed before the output
+ICON=""
 
-# debug mode - to turn on, set to 1 (run script manually to see debug outputs)
-DEBUG=0
+# the file system to report on (any path on it)
+HD_PATH=/
 
-# set valid icon path if you want an icon displayed before output
-#   if you don't want an icon, comment out the line
-#ICON=
-ICON=/home/toz/.icons/taskman.png
+# number of active processes to list in tooltip
+NUMPROC=7
 
-# get CPU info
-CPU=$(cat <(grep 'cpu ' /proc/stat) <(sleep 1 && grep 'cpu ' /proc/stat) | awk -v RS="" '{printf("%02d", ($13-$2+$15-$4)*100/($13-$2+$15-$4+$16-$5))}')
-[ $DEBUG -eq 1 ] && echo "DEBUG: cpu -> "$CPU
-CPULOAD=$(uptime | tr -s " " | cut -d' ' -f9-)
-[ $DEBUG -eq 1 ] && echo "DEBUG: cpu load -> "$CPULOAD
-TOPCPU=$(ps aux --no-headers | awk '{print $3 " "  $11}' | sort -rn | head -n 5)
+# get which os you are running
+os=$(uname -s)
+
+# Escape text for Pango markup
+esc () {
+	printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
+# Print "busy total" CPU time counters since boot
+cpu_times () {
+	case $os in
+		Linux)
+			awk '$1 == "cpu" { t = 0; for (i = 2; i <= NF; i++) t += $i
+			                   print t - $5 - $6, t; exit }' /proc/stat ;;
+		*)
+			sysctl -n kern.cp_time | awk '{ gsub(/[^0-9]+/, " ")
+			    n = split($0, v, " "); t = 0; for (i = 1; i <= n; i++) t += v[i]
+			    print t - v[n], t }' ;;
+	esac
+}
+
+# Print "total available" memory in KiB
+memory () {
+	case $os in
+		Linux)
+			awk '/^MemTotal:/ { t = $2 } /^MemAvailable:/ { a = $2 }
+			     END { print t, a }' /proc/meminfo ;;
+		FreeBSD)
+			echo "$(sysctl -n hw.physmem) $(sysctl -n hw.pagesize)" \
+			     "$(sysctl -n vm.stats.vm.v_free_count) $(sysctl -n vm.stats.vm.v_inactive_count)" |
+				awk '{ print int($1 / 1024), int(($3 + $4) * $2 / 1024) }' ;;
+		*)
+			total=$(sysctl -n hw.physmem64 2>/dev/null || sysctl -n hw.physmem)
+			vmstat -s | awk -v total="$total" '
+				/bytes per page/ { ps = $1 } / pages free$/ { f = $1 } / pages inactive$/ { i = $1 }
+				END { print int(total / 1024), int((f + i) * ps / 1024) }' ;;
+	esac
+}
+
+# Format tooltip output for processes (hide FreeBSD's idle process)
+top_procs () {
+	LC_ALL=C ps -A -o "$1=" -o comm= |
+		LC_ALL=C awk -v os="$os" '{ v = $1; sub(/^[ \t]*[^ \t]+[ \t]+/, "") }
+		    os == "FreeBSD" && $0 == "idle" { next }
+		    { printf "%5.1f\t%s\n", v, $0 }' |
+		sort -rn | head -n "$NUMPROC"
+}
+
+# get CPU info: usage over one second
+read -r busy1 total1 <<EOT
+$(cpu_times)
+EOT
+sleep 1
+read -r busy2 total2 <<EOT
+$(cpu_times)
+EOT
+CPU=$(awk -v b="$((busy2 - busy1))" -v t="$((total2 - total1))" \
+	'BEGIN { printf "%02d", (t > 0 ? b * 100 / t : 0) }')
+CPULOAD=$(uptime | sed 's/.*\(load averages*:\)/\1/')
+TOPCPU=$(top_procs pcpu)
 
 # get memory info
-MEMTOT=$(cat /proc/meminfo | grep MemTotal | awk '{printf ("% 0.1f", $2/1024000)}')
-[ $DEBUG -eq 1 ] && echo "DEBUG: mem total-> "$MEMTOT
-MEMAVA=$(cat /proc/meminfo | grep MemAvailable | awk '{printf ("%0.1f", $2/1024000)}')
-[ $DEBUG -eq 1 ] && echo "DEBUG: mem availalbe-> "$MEMAVA
-MEMUSAGE=$(free | grep Mem | awk '{printf("%02d",  $3/$2 * 100.0)}')
-[ $DEBUG -eq 1 ] && echo "DEBUG: mem usage-> "$MEMUSAGE
-MEMUSAGE2=$(echo "$MEMTOT GB in use")
-[ $DEBUG -eq 1 ] && echo "DEBUG: mem usage tooltip -> "$MEMUSAGE2
-MEMUSED=$(echo "scale=2;($MEMTOT - $MEMAVA)" | bc)
-TOPMEM=$(ps aux --no-headers | awk '{print $4 " "  $11}' | sort -rn | head -n 5)
+read -r memtotal memavail <<EOT
+$(memory)
+EOT
+MEMTOT=$(awk -v t="$memtotal" 'BEGIN { printf "%0.1f", t / 1048576 }')
+MEMUSED=$(awk -v t="$memtotal" -v a="$memavail" 'BEGIN { printf "%0.1f", (t - a) / 1048576 }')
+MEMUSAGE=$(awk -v t="$memtotal" -v a="$memavail" 'BEGIN { printf "%02d", (t - a) * 100 / t }')
+TOPMEM=$(top_procs pmem)
 
-# get hard drive usage info 
-HD=$(df -hl /dev/sda1 | grep sda1 | awk '{printf ("%02d", $5)}' | sed -e 's/%//')
-[ $DEBUG -eq 1 ] && echo "DEBUG: hd -> "$HD
-HDUSED=$(df -hl /dev/sda1 | grep sda1 | awk '{print $3}' | sed -e 's/G//')
-HDSIZE=$(df -hl /dev/sda1 | grep sda1 | awk '{print $2}' | sed -e 's/G//')
-[ $DEBUG -eq 1 ] && echo "DEBUG: hd size -> $HDSIZE GB drive capacity"
-TOPHD=$(df -hl /dev/sda1 | tail -1)
+# get hard drive usage info
+read -r HD HDUSED HDSIZE TOPHD <<EOT
+$(df -kP "$HD_PATH" | awk 'NR == 2 { cap = $5; sub(/%/, "", cap)
+	printf "%02d\t%0.1f\t%0.1f\t%s\t%0.1fG\t%0.1fG\t%0.1fG\t%s\t%s\n", cap, $3 / 1048576, $2 / 1048576,
+	       $1, $2 / 1048576, $3 / 1048576, $4 / 1048576, $5, $6 }')
+EOT
 
 # do the genmon
-[ $DEBUG -eq 1 ] && echo "DEBUG: genmon output"
-if [ -z $ICON ]; then
-   ICO_STR=""
-else
-   ICO_STR="<img>$ICON</img>"
-fi
-echo "$ICO_STR<txt> $CPU | $MEMUSAGE | $HD </txt><txtclick>xfce4-taskmanager</txtclick>
-<tool>-=CPU $CPULOAD=-
-$TOPCPU
+case $ICON in
+	'') ICO_STR="" ;;
+	*) ICO_STR="<icon>$ICON</icon>" ;;
+esac
 
--=MEM: $MEMUSED of $MEMUSAGE2=-
-$TOPMEM
+echo "$ICO_STR<txt> $CPU | $MEMUSAGE | $HD </txt><txtclick>xfce4-taskmanager</txtclick>
+<tool><tt>-=CPU $(esc "$CPULOAD")=-
+$(esc "$TOPCPU")
+
+-=MEM: $MEMUSED of $MEMTOT GB in use=-
+$(esc "$TOPMEM")
 
 -=HD usage: $HDUSED of $HDSIZE GB in use=-
-$TOPHD</tool>"
+$(esc "$TOPHD")</tt></tool>"
 
 exit 0
+
+
+
+
+
+
+
+
+--- a/scripts/sysstat
++++ b/scripts/sysstat
+@@ -55,11 +55,16 @@
+ 	esac
+ }
+ 
+-# Format tooltip output for processes
++# Format tooltip output for processes: the NUMPROC processes using the most
++# of $1 (pcpu or pmem), as "  5.7<tab>command".
++# FreeBSD's kernel "idle" process holds one thread per core and soaks up all
++# unused CPU time (about 100% per idle core), so it is left out.
+ top_procs () {
+-	LC_ALL=C ps -A -o "$1=" -o comm= | sort -rn | head -n "$NUMPROC" |
+-		LC_ALL=C awk '{ v = $1; sub(/^[ \t]*[^ \t]+[ \t]+/, "")
+-		                printf "%5.1f\t%s\n", v, $0 }'
++	LC_ALL=C ps -A -o "$1=" -o comm= |
++		LC_ALL=C awk -v os="$os" '{ v = $1; sub(/^[ \t]*[^ \t]+[ \t]+/, "") }
++		    os == "FreeBSD" && $0 == "idle" { next }
++		    { printf "%5.1f\t%s\n", v, $0 }' |
++		sort -rn | head -n "$NUMPROC"
+ }
+ 
+ # get CPU info: usage over one second

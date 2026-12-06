@@ -1,0 +1,81 @@
+#!/bin/sh
+#
+# genmon script: current weather from wttr.in, with wttr.in's text
+#    report in the tooltip
+# Runs on Linux and FreeBSD (and other POSIX systems) with curl, fetch or wget.
+
+# --- Settings ----------------------------------------------------------------
+
+# Enter your city or place, leave it blank to locate you by your IP.
+LOCATION=""
+# Units: "m" for metric, "u" for US units, leave it empty for place default
+UNITS=""
+# Seconds to wait for wttr.in before giving up
+TIMEOUT=10
+# Whether to remove leading '+' and convert '-0' to '0' in panel temperature or not
+TIDY=1
+
+# --- Get the data ------------------------------------------------------------
+
+# Escape text for Pango markup;
+esc () {
+    printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
+# Remove all '+' before digits, and '-' before a zero
+tidy () {
+    if [ "${TIDY:-0}" -eq 1 ]; then
+        printf '%s' "$1" | sed -e 's/+\([0-9]\)/\1/g' -e 's/-0\([^0-9]\)/0\1/g'
+    else
+        printf '%s' "$1"
+    fi
+}
+
+# Download a URL with whichever tool is installed
+download () {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fs --max-time "$TIMEOUT" "$1"
+    elif command -v fetch >/dev/null 2>&1; then
+        fetch -q -T "$TIMEOUT" -o - "$1"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -T "$TIMEOUT" -O - "$1"
+    else
+        return 127
+    fi
+}
+
+# Any failure will print 'weather ?'
+fail () {
+    printf '<txt>weather ?</txt><tool>%s</tool>\n' "$(esc "$1")"
+    exit 1
+}
+
+place=$(printf '%s' "$LOCATION" | sed 's/ /+/g')
+url="https://wttr.in/$place?format=%l:+%c+%t+%C${UNITS:+&$UNITS}"
+
+response=$(download "$url" 2>/dev/null)
+case $? in
+    0) ;;
+    127) fail "This script needs curl, fetch or wget" ;;
+    *) fail "Could not reach wttr.in" ;;
+esac
+case $response in
+    ''|*[Uu]nknown\ location*) fail "wttr.in has no weather for ${LOCATION:-this location}" ;;
+esac
+
+# Split at the first ": ", and squeeze the extra spaces after the symbol
+location=${response%%: *}
+weather=$(printf '%s' "${response#*: }" | tr -s ' ')
+
+# The tooltip shows wttr.in's text report - the current weather and the
+# 3-day forecast
+ESC=$(printf '\033')
+report=$(download "https://wttr.in/$place?TF$UNITS" 2>/dev/null |
+         sed "s/${ESC}\[[0-9;]*[A-Za-z]//g")
+
+# --- Show it -----------------------------------------------------------------
+
+printf '<txt>%s</txt>' "$(esc "$(tidy "$weather")")"
+printf '<tool><small><tt>%s</tt></small></tool>\n' "$(esc "$report")"
+
+exit 0

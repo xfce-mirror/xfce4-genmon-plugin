@@ -7,42 +7,62 @@ The genmon plugin layout is as such:
 +-wEventbox (GtkEventBox) n/a (the main widget to manage events)
 |
 |--wBox (GtkBox) genmon_plugin (the main widget container box - all other widgets within this box)
+|--wBox (GtkBox) genmon_failed (the main widget container box - all other widgets within this box; genmon_failed applies while the last run failed)
 |
 |---wTitle (GtkLabel) genmon_label (the optional label from the configuration dialog)
 |
-|---wImgBox (GtkBox) n/a (the container box that contains the optionally clickable image and text outputs)
-|
-|----wImage (GtkImage) genmon_image (the non-clickable output image <img></img>)
-|----wButton (GtkButton) genmon_imagebutton (the clickable output image <click></click>)
-|-----wImageButton (GtkImage) n/a (the image that sits on wButton)
-|    *note: only one of wImage (<img>) or wImgButton (<click>) can exist on the plugin at the same time
-|    
-|----wValue (GtkLabel) genmon_value (the non-clickable output text <txt></txt>)
-|----wValButton (GtkButton) genmon_valuebutton (the clickable output text <txtclick></txtclick>)
-|-----wValButtonLabel (GtkLabel) n/a (the lable that sits on wValButton)
-|    *note: only one of wValue (<txt>) or wValButton (<txtclick>) can exist on the plugin at the same time
-|   
-+---wBar (GtkProgressBar) genmon_progressbar (the slider bar (<bar></bar>)
++---wImgBox (GtkBox) genmon_imagebox (the container box that holds the output elements, in output order)
+    |
+    |  For each <txt>, <img>, <icon> or <bar> in the output, one of:
+    |
+    |----wImage (GtkImage) genmon_image (the non-clickable output image <img></img> or icon <icon></icon>)
+    |----wButton (GtkButton) genmon_imagebutton (the clickable output image <imgclick></imgclick>, (deprecated <click></click>) or icon <iconclick></iconclick>)
+    |-----wImgButton (GtkImage) n/a (the image that sits on wButton)
+    |
+    |----wValue (GtkLabel) genmon_value (the non-clickable output text <txt></txt>)
+    |----wValButton (GtkButton) genmon_valuebutton (the clickable output text <txtclick></txtclick>)
+    |-----wValButtonLabel (GtkLabel) n/a (the label that sits on wValButton)
+    |
+    |----wBar (GtkProgressBar) genmon_progressbar (the non-clickable slider bar <bar></bar>)
+    +----wBarButton (GtkButton) genmon_barbutton (the clickable slider bar <barclick></barclick>)
+    +-----wBarButtonBar (GtkProgressBar) genmon_progressbar (the bar that sits on wBarButton)
 
-To access each of the genmon-specific css classes use the following format (note the . prefix to the class name):
-- Gtk 3.16 and Gtk 3.18:
-   style_class_name
-- Gtk 3.20 and Gtk 3.22:
-   .style_class_name
-   
-   
-   
+Since several elements of the same kind can be displayed, a class such as
+.genmon_value styles all of them. To style a single element, use a positional
+selector on the container. Positions count displayed elements only, of every
+type together (GTK 3 CSS has no :nth-of-type). Select the position itself, so
+the rule works whether the element is plain or clickable (a clickable element
+is a button that contains it):
+
+   /* 1st element, a text: the colour is passed on to the label */
+   .genmon_imagebox > :nth-child(1) { color: #e00000; }
+   /* 2nd element, a symbolic icon */
+   .genmon_imagebox > :nth-child(2) { color: #e00000; }
+   /* 3rd element, an image or full-colour icon (color has no effect on it) */
+   .genmon_imagebox > :nth-child(3) { opacity: 0.5; }
+   /* 4th element, a bar: style its parts, progress and trough */
+   .genmon_imagebox > :nth-child(4) progress { background-image: none; background-color: #e00000; }
+
+Positions move when a script leaves an element out. To style one element
+reliably, do it from the script's own <css> and count the elements as they
+are printed, for example:
+
+   n=0
+   n=$((n + 1)); printf '<icon>%s</icon>' "utilities-system-monitor"
+   if [ -r "$IMG" ]; then
+       n=$((n + 1)); printf '<img>%s</img>' "$IMG"
+   fi
+   n=$((n + 1)); printf '<bar>%s</bar>' "$CPU"; CPUBAR=$n
+   printf '<css>.genmon_imagebox > :nth-child(%s) progress { background-color: #d03030; }</css>' "$CPUBAR"
+
+In gtk.css, use positions only for scripts that always print the same
+elements in the same order. To limit a gtk.css rule to one plugin, start it
+with the plugin's name, for example #genmon-11 .genmon_value { ... }.
+
 Examples:
 
-To change the opacity and padding of the clickable image button (<click>):
+To change the opacity and padding of the clickable image button (<imgclick>/<click>):
 
-3.16/3.18:
-genmon_imagebutton {
-   opacity: 0.5;
-   padding: 2px;
-}
-
-3.20/3.22:
 .genmon_imagebutton {
    opacity: 0.75;
    padding-left: 2px;
@@ -52,14 +72,6 @@ genmon_imagebutton {
 
 To change the text color, font size and centre the font of the value output (<txt>):
 
-3.16/3.18:
-genmon_value {
-	color: rgb(255,0,0);
-	font-size: 8;
-	padding-top: 4;
-}
-
-3.20/3.22:
 .genmon_value {
 	color: rgb(255,0,0);
 	font-size: 8;

@@ -1,32 +1,30 @@
-#!/bin/bash -norc
-#$Id: dkspuse,v 1.1 2004/11/01 00:22:48 rogerms Exp $
-
+#!/bin/sh
 #Description#
 # This script displays the space usage for each of the indicated partitions
 
+#Usage:
+# dkspuse PATH...   (mount points or any path on them, e.g. "dkspuse / /home")
+
 if [ $# -eq 0 ]; then
-	echo "" 1>&2
+	echo "Usage: dkspuse PATH..." 1>&2
 	exit 255
 fi
 
+status=0
+
+# Print the capacity of the file system holding $1, such as "42%".
 Capacity ()
 {
-	capacity=`df -kP $1 | awk '{print $5;}'`
-	capacity=`echo $capacity | awk '{print $2;}' | cut -d '%' -f 1`
-	echo "${capacity}%"
-} 
+	capacity=$(df -kP "$1" 2>/dev/null | awk 'NR == 2 { print $5 }')
+	if [ -z "$capacity" ]; then
+		capacity="?%"
+		status=1
+	fi
+	echo "$capacity"
+}
 
-for partition in $*; do
-	Capacity $partition
+for partition in "$@"; do
+	Capacity "$partition"
 done
 
-#$Log: dkspuse,v $
-#Revision 1.1  2004/11/01 00:22:48  rogerms
-#Initial revision
-#
-#Revision 1.2  2004/09/10 23:20:10  RogerSeguin
-#Slight improvement
-#
-#Revision 1.1  2004/09/10 11:00:20  RogerSeguin
-#Initial revision
-#
+exit $status

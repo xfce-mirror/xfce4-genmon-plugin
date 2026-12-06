@@ -37,6 +37,7 @@ typedef struct gui_t
     GtkWidget *wSc_Period;
     GtkWidget *wTB_SingleRow;
     GtkWidget *wPB_Font;
+    GtkWidget *wIM_PeriodWarning; /* shown while the period is 0 */
 } gui_t;
 
 

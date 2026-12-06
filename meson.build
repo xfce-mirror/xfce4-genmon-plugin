@@ -130,3 +130,5 @@ subdir('panel-plugin')
 subdir('data')
 subdir('po')
 subdir('scripts')
+subdir('tests')
+

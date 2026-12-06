@@ -1,0 +1,5 @@
+#parse-dump can be built by hand to test script compatibility
+#see HOWTO for more information
+#need to prevent executable from repo
+/parse-dump
+

@@ -1,0 +1,108 @@
+#!/bin/sh
+#
+# An example script for the genmon plugin displaying the CPU usage of each
+# core as a bar.
+# Runs on Linux, FreeBSD and OpenBSD.
+#
+# genmon shows at most 9 elements, so with more than MAX_BARS cores the
+# cores are averaged in equal groups (16 cores =  8 bars of 2 cores each).
+# The tooltip always lists every core.
+
+# Configurable settings ------------------------------------------------------------------
+
+# Most bars to show (genmon's limit is 9)
+MAX_BARS=9
+# Bars at or above this usage (%) are drawn in HOT_COLOR
+HOT=90
+HOT_COLOR="#d03030"
+# Bar thickness in pixels
+THICKNESS=10
+# Command to run when a bar is clicked; empty for none
+CLICK="xfce4-taskmanager"
+
+# ---------------------------------------------------------------------------
+
+os=$(uname -s)
+
+# get core times
+core_times () {
+	case $os in
+		Linux)
+			awk '$1 ~ /^cpu[0-9]+$/ { t = 0; for (i = 2; i <= NF; i++) t += $i
+			                          print t - $5 - $6, t }' /proc/stat ;;
+		FreeBSD)
+			sysctl -n kern.cp_times | awk '{ for (i = 1; i + 4 <= NF; i += 5) {
+			    t = $i + $(i + 1) + $(i + 2) + $(i + 3) + $(i + 4)
+			    print t - $(i + 4), t } }' ;;
+		OpenBSD)
+			n=$(sysctl -n hw.ncpu)
+			i=0
+			while [ "$i" -lt "$n" ]; do
+				sysctl -n "kern.cp_time2.$i" | awk -F, '{ t = 0
+				    for (j = 1; j <= NF; j++) t += $j; print t - $NF, t }'
+				i=$((i + 1))
+			done ;;
+	esac
+}
+
+# get two samples one second apart
+first=$(core_times)
+sleep 1
+second=$(core_times)
+usage=$(printf '%s\n--\n%s\n' "$first" "$second" | awk '
+	BEGIN      { i = 0 }
+	$0 == "--" { second = 1; i = 0; next }
+	!second    { b[i] = $1; t[i] = $2; i++; next }
+	           { db = $1 - b[i]; dt = $2 - t[i]; i++
+	             printf "%d\n", (dt > 0 ? db * 100 / dt + 0.5 : 0) }')
+
+if [ -z "$usage" ]; then
+	echo "<txt>CPU ?</txt><tool>Could not read the CPU usage</tool>"
+	exit 1
+fi
+
+# Group the cores into at most MAX_BARS bars of equal size, and print one
+# value per bar
+bars=$(printf '%s\n' "$usage" | awk -v max="$MAX_BARS" '
+	{ u[NR] = $1 }
+	END {
+		size = int((NR + max - 1) / max)
+		for (first = 1; first <= NR; first += size) {
+			s = 0; n = 0
+			for (c = first; c < first + size && c <= NR; c++) { s += u[c]; n++ }
+			printf "%d\n", s / n + 0.5
+		}
+	}')
+
+# Set bars and their click commands
+for b in $bars; do
+	printf '<bar>%s</bar>' "$b"
+done
+if [ -n "$CLICK" ]; then
+	for b in $bars; do
+		printf '<barclick>%s</barclick>' "$CLICK"
+	done
+fi
+
+# Tooltip to show overall usage,
+printf '<tool>%s</tool>' "$(printf '%s\n' "$usage" | awk '
+	{ u[NR - 1] = $1; s += $1 }
+	END {
+		printf "<b>CPU usage: %d%%</b>", s / NR + 0.5
+		for (c = 0; c < NR; c++)
+			printf "%s<tt>cpu%-2d %3d%%</tt>", (c % 4 == 0 ? "\n" : "   "), c, u[c]
+	}')"
+
+# CSS tweaks
+css="progressbar.vertical trough, progressbar.vertical progress { min-width: ${THICKNESS}px; }"
+css="$css progressbar.horizontal trough, progressbar.horizontal progress { min-height: ${THICKNESS}px; }"
+n=0
+for b in $bars; do
+	n=$((n + 1))
+	if [ "$b" -ge "$HOT" ]; then
+		css="$css .genmon_imagebox > :nth-child($n) progress { background-color: $HOT_COLOR; }"
+	fi
+done
+printf '<css>%s</css>\n' "$css"
+
+exit 0

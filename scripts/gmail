@@ -19,8 +19,8 @@ PASSWORD="xxxxxxxx"
   # timezone
 TIMEZONE="Canada/Eastern"
   # icons
-NOMAIL="/home/toz/.icons/mail.png"
-NEWMAIL="/home/toz/.icons/mail-new.png"
+NOMAIL="/home/user/.icons/mail.png"
+NEWMAIL="/home/user/.icons/mail-new.png"
 NOTIFICATION_ICON="/home/toz/.icons/aol_mail.png"
   # your email application (activated on click)
 EMAILAPP="thunderbird"
@@ -82,7 +82,7 @@ fi
 if [ $num_messages -gt 0 ]
 then
     echo "<img>$ICON_FILE</img>
-    <click>$EMAILAPP</click>
+    <imgclick>$EMAILAPP</imgclick>
     <tool>$num_messages new message(s)
     
 $toolstr
@@ -90,7 +90,7 @@ $toolstr
 Last checked: $last_checked</tool>"
 else
     echo "<img>$ICON_FILE</img>
-    <click>$EMAILAPP</click>
+    <imgclick>$EMAILAPP</imgclick>
     <tool>No new mail
     
 Last checked: $last_checked</tool>"

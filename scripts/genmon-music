@@ -1,0 +1,135 @@
+#!/bin/sh
+#
+# genmon-music: music player controls for xfce4-genmon-plugin, via playerctl
+# Requires: playerctl, a mpris-compatible media player
+# ***Set the Period to 0 - watcher will update info when song changes
+
+set -u
+
+# --- Settings ----------------------------------------------------------------
+
+PLAYERS="audacious"              # specify, empty = first player found
+APP="audacious"                  # command run by the first button
+APP_ICON="audacious-panel"			# icon to use on panel (first button)
+DIM="0.4"                        # opacity of buttons with no player ready
+# icons for player actions
+ICON_PREV="media-skip-backward-symbolic"
+ICON_PLAY="media-playback-start-symbolic"
+ICON_PAUSE="media-playback-pause-symbolic"
+ICON_NEXT="media-skip-forward-symbolic"
+
+# --- Supporting Functions ----------------------------------------------------
+
+# escape text for Pango markup (<tool>)
+esc() {
+    printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
+# check for playerctl
+if ! command -v playerctl >/dev/null 2>&1; then
+    printf '<txt>playerctl?</txt><tool>playerctl is not installed or not in PATH</tool>\n'
+    exit 1
+fi
+
+PCTL="playerctl"
+if [ -n "$PLAYERS" ]; then
+    PCTL="playerctl --player=$PLAYERS"
+fi
+
+# get plugin ID for manual refresh
+PLUGIN_ID=$(xfconf-query -c xfce4-panel -l -v 2>/dev/null | grep -F "$0" |
+    sed -n 's|^/plugins/plugin-\([0-9]*\)/command .*|\1|p' | head -n 1)
+REFRESH=""
+if [ -n "$PLUGIN_ID" ]; then
+    REFRESH="; xfce4-panel --plugin-event=genmon-$PLUGIN_ID:refresh:bool:true"
+fi
+
+# start a playerctl background watcher that refreshes this plugin whenever the
+# player's status or track changes
+if [ -n "$PLUGIN_ID" ]; then
+    pidfile="${XDG_RUNTIME_DIR:-/tmp}/genmon-media-$PLUGIN_ID.pid"
+    pid=""
+    [ -r "$pidfile" ] && IFS= read -r pid <"$pidfile"
+    if ! ps -p "${pid:-0}" -o args= 2>/dev/null | grep -q -- '--follow'; then
+        nohup sh -c '
+        echo $$ >"$1"
+        $2 metadata --follow --format "{{status}}|{{title}}|{{artist}}|{{album}}" 2>/dev/null |
+        while IFS= read -r _; do
+            xfce4-panel --plugin-event="genmon-$3:refresh:bool:true" >/dev/null 2>&1
+        done
+        ' sh "$pidfile" "$PCTL" "$PLUGIN_ID" </dev/null >/dev/null 2>&1 &
+    fi
+fi
+
+# click command for a playerctl action (wrap in shell)
+click() {
+    printf "sh -c '%s %s >/dev/null 2>&1%s'" "$PCTL" "$1" "$REFRESH"
+}
+
+# --- Get the data --------------------------------------------------------------
+
+# get song info
+FMT='{{status}}
+{{playerName}}
+{{title}}
+{{artist}}
+{{album}}
+{{xesam:contentCreated}}'
+
+INFO=$($PCTL metadata --format "$FMT" 2>/dev/null) || INFO=""
+
+STATUS="" NAME="" TITLE="" ARTIST="" ALBUM="" CREATED=""
+{
+    IFS= read -r STATUS
+    IFS= read -r NAME
+    IFS= read -r TITLE
+    IFS= read -r ARTIST
+    IFS= read -r ALBUM
+    IFS= read -r CREATED
+} <<EOF
+$INFO
+EOF
+
+# keep only the year from xesam:contentCreated
+YEAR=${CREATED%%-*}
+case $YEAR in
+    [0-9][0-9][0-9][0-9]) ;;
+    *) YEAR="" ;;
+esac
+
+# get status
+if [ -z "$STATUS" ]; then
+    STATUS=$($PCTL status 2>/dev/null) || STATUS=""
+fi
+
+# --- Show it ----------------------------------------------------------------
+
+# determine whether to use play or pause
+if [ "$STATUS" = "Playing" ]; then
+    TOGGLE=$ICON_PAUSE
+else
+    TOGGLE=$ICON_PLAY
+fi
+
+# panel = 4 icons + 4 click tags
+printf '<icon>%s</icon><iconclick>%s</iconclick>' "$APP_ICON" 	"$APP"
+printf '<icon>%s</icon><iconclick>%s</iconclick>' "$ICON_PREV" "$(click previous)"
+printf '<icon>%s</icon><iconclick>%s</iconclick>' "$TOGGLE" 	"$(click play-pause)"
+printf '<icon>%s</icon><iconclick>%s</iconclick>' "$ICON_NEXT" "$(click next)"
+
+# set the tooltip based on status
+if [ -z "$STATUS" ]; then
+    printf '<tool><b>Status:</b> No player running</tool>'
+    printf '<tool><small>Click the first button to start %s</small></tool>' "$(esc "$APP")"
+    # dim previous, play/pause and next (elements 2 to 4)
+    printf '<css>.genmon_imagebox > :nth-child(2), .genmon_imagebox > :nth-child(3), .genmon_imagebox > :nth-child(4) { opacity: %s; }</css>' "$DIM"
+else
+    printf '<tool><b>♫♫♫ %s ♫♫♫</b>\n</tool>'	"$(esc "${NAME:-$PLAYERS}")"
+    printf '<tool><b>Song:</b>\t%s</tool>'   	"$(esc "${TITLE:-Unknown}")"
+    printf '<tool><b>Artist:</b>\t%s</tool>' 	"$(esc "${ARTIST:-Unknown}")"
+    printf '<tool><b>Album:</b>\t%s</tool>'  	"$(esc "${ALBUM:-Unknown}")"
+    printf '<tool><b>Year:</b>\t%s\n</tool>'		"${YEAR:-Unknown}"
+    printf '<tool><b>Status:</b>\t%s</tool>' 	"$(esc "$STATUS")"
+fi
+
+printf '\n'

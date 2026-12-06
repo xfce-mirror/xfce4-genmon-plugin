@@ -1,16 +1,62 @@
 #!/bin/bash
 
-# An example script for the genmon plugin displaying the bandwidth
-# The first parameter passed to the script is the name of the interface
+# Description: An example script for the genmon plugin displaying the 
+# bandwidth. The first parameter passed to the script is the name of 
+# the interface. Works on both Linux and BSD.
 
-if=${1:-eth0}
-test -d /sys/class/net/$if || echo "<txt>no $if</txt><tool>No statistics for $i</tool>"
+# Usage: monBandwidth [INTERFACE]
+# Without an interface name, the interface of the default route is used.
 
-prx=$(cat /sys/class/net/$if/statistics/rx_bytes)
-ptx=$(cat /sys/class/net/$if/statistics/tx_bytes)
+default_interface () {
+	case $(uname -s) in
+		Linux)
+			# The destination of the default route is 00000000
+			awk '$2 == "00000000" { print $1; exit }' /proc/net/route 2>/dev/null ;;
+		*)
+			route -n get default 2>/dev/null | awk '/interface:/ { print $2; exit }' ;;
+	esac
+}
+
+# Print "received-bytes transmitted-bytes" for interface $1
+counters () {
+	case $(uname -s) in
+		Linux)
+			echo "$(cat "/sys/class/net/$1/statistics/rx_bytes")" \
+			     "$(cat "/sys/class/net/$1/statistics/tx_bytes")" ;;
+		*)
+			netstat -ibn -I "$1" | awk '
+				NR == 1 {
+					for (i = 1; i <= NF; i++) {
+						if ($i == "Ibytes") ri = NF - i
+						if ($i == "Obytes") ti = NF - i
+					}
+					next
+				}
+				$3 ~ /^<Link/ { print $(NF - ri), $(NF - ti); exit }' ;;
+	esac
+}
+
+interface_exists () {
+	case $(uname -s) in
+		Linux) [ -d "/sys/class/net/$1" ] ;;
+		*) ifconfig "$1" >/dev/null 2>&1 ;;
+	esac
+}
+
+
+if=${1:-$(default_interface)}
+if [ -z "$if" ] || ! interface_exists "$if"; then
+	echo "<txt>no ${if:-interface}</txt><tool>No statistics for ${if:-the default interface}</tool>"
+	exit 1
+fi
+
+read -r prx ptx <<EOT
+$(counters "$if")
+EOT
 sleep 1
-crx=$(cat /sys/class/net/$if/statistics/rx_bytes)
-ctx=$(cat /sys/class/net/$if/statistics/tx_bytes)
+read -r crx ctx <<EOT
+$(counters "$if")
+EOT
 
 brx=$(($crx - $prx))
 btx=$(($ctx - $ptx))

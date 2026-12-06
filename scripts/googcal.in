@@ -15,9 +15,9 @@
     # REMIND_TIME = how far into the future to look for appointments to show
 REMIND_TIME=15
     # NO_APPTS_ICON = the icon to display if no appointments are found
-NO_APPTS_ICON=/home/toz/.icons/cal-no-appts.png
+NO_APPTS_ICON=/home/user/.icons/cal-no-appts.png
     # YES_APPTS_ICON = the icon to display if appointments are found
-YES_APPTS_ICON=/home/toz/.icons/cal-yes-appts.png
+YES_APPTS_ICON=/home/user/.icons/cal-yes-appts.png
 
 #################################
 DO NOT CHANGE ANYTHING BELOW
@@ -33,5 +33,5 @@ else
     ICON=$NO_APPTS_ICON
     RESULT="No pending appointments"
 fi
-echo "<img>$ICON</img><tool>$RESULT</tool><click>@OPEN_CMD@ "http://calendar.google.com"</click>"
+echo "<img>$ICON</img><tool>$RESULT</tool><imgclick>@OPEN_CMD@ "http://calendar.google.com"</imgclick>"
 exit 0
