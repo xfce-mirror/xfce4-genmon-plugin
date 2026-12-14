@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Xfce Panel Plugins\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2026-10-18 13:01+0200\n"
+"POT-Creation-Date: 2026-12-14 01:00+0100\n"
 "PO-Revision-Date: 2013-07-03 19:01+0000\n"
 "Last-Translator: 黃柏諺 <s8321414@gmail.com>, 2019-2021,2026\n"
 "Language-Team: Chinese (Taiwan) (http://app.transifex.com/xfce/xfce-panel-plugins/language/zh_TW/)\n"
@@ -19,118 +19,180 @@ msgstr ""
 "Language: zh_TW\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: panel-plugin/cmdspawn.c:180
+#: panel-plugin/cmdspawn.c:101
+#, c-format
+msgid "Failed to execute child process \"%s\" (%s)"
+msgstr "無法執行子處理程序「%s」(%s)"
+
+#: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
+#, c-format
+msgid "Failed to create pipe for communicating with child process (%s)"
+msgstr "無法建立與子處理程序 (%s) 溝通的管線"
+
+#: panel-plugin/cmdspawn.c:218
+#, c-format
+msgid "Failed to fork (%s)"
+msgstr "無法 fork (%s)"
+
+#: panel-plugin/cmdspawn.c:277
+#, c-format
+msgid "Failed to read from child pipe (%s)"
+msgstr "從子管理讀取失敗 (%s)"
+
+#: panel-plugin/cmdspawn.c:304
+#, c-format
+msgid "Unexpected error in waitpid() (%s)"
+msgstr "在 waitpid() 中有未預期的錯誤 (%s)"
+
+#: panel-plugin/cmdspawn.c:345
 #, c-format
 msgid "Error in command \"%s\""
 msgstr "指令「%s」發生錯誤"
 
-#: panel-plugin/cmdspawn.c:182 panel-plugin/main.c:115 panel-plugin/main.c:137
+#: panel-plugin/cmdspawn.c:347 panel-plugin/slots.c:70
 msgid "Xfce Panel"
 msgstr "Xfce 面板"
 
-#: panel-plugin/config_gui.c:75
+#: panel-plugin/config_gui.c:60
 msgid "Command"
 msgstr "指令"
 
-#: panel-plugin/config_gui.c:85
+#: panel-plugin/config_gui.c:70
 msgid "Input the shell command to spawn, then press <Enter>"
 msgstr "輸入要大量重製的 shell 指令，接著按下 <Enter>"
 
-#: panel-plugin/config_gui.c:92
+#: panel-plugin/config_gui.c:77
 msgid "Press to select file..."
 msgstr "按下以選取檔案……"
 
-#: panel-plugin/config_gui.c:94
+#: panel-plugin/config_gui.c:79
 msgid "Label"
 msgstr "標籤"
 
-#: panel-plugin/config_gui.c:97
+#: panel-plugin/config_gui.c:82
 msgid "Tick to display label"
 msgstr "打勾以顯示標籤"
 
-#: panel-plugin/config_gui.c:103
+#: panel-plugin/config_gui.c:88
 msgid "Input the plugin label, then press <Enter>"
 msgstr "輸入插件標籤，接著按下 <Enter>"
 
-#: panel-plugin/config_gui.c:105
+#: panel-plugin/config_gui.c:90
 msgid "(genmon)"
 msgstr "(genmon)"
 
-#: panel-plugin/config_gui.c:107
+#: panel-plugin/config_gui.c:92
 msgid "Period (s)"
 msgstr "週期"
 
-#: panel-plugin/config_gui.c:125
+#: panel-plugin/config_gui.c:117
+msgid ""
+"Period has been set to 0 and will not automatically refresh. To refresh, you"
+" must select the 'Update Now' menu option or issue a refresh remote event. "
+"Please refer to the documentation."
+msgstr "「週期」已設定為 0，因此不會自動重新整理。若要重新整理，您必須選擇「立即更新」選單選項，或傳送「重新整理」遠端事件。請參閱相關文件。"
+
+#: panel-plugin/config_gui.c:121
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
 msgstr "兩次連續大量重製之間的間隔。若要停用循環，請將此值設為 0.00"
 
-#: panel-plugin/config_gui.c:131
+#: panel-plugin/config_gui.c:127
 msgid "Tick to force plugin to use only one row"
 msgstr "勾選以強制外掛程式只使用ㄧ列"
 
-#: panel-plugin/config_gui.c:133
+#: panel-plugin/config_gui.c:129
 msgid "Use a single panel row"
 msgstr "使用單面板列"
 
-#: panel-plugin/config_gui.c:140
+#: panel-plugin/config_gui.c:136
 msgid "Select the display font..."
 msgstr "選取顯示字型..."
 
-#: panel-plugin/config_gui.c:144
+#: panel-plugin/config_gui.c:140
 msgid "Press to change font..."
 msgstr "按下以變更字型……"
 
-#: panel-plugin/main.c:114 panel-plugin/main.c:136
+#: panel-plugin/main.c:145 panel-plugin/main.c:208
+msgid "No output"
+msgstr "無輸出"
+
+#: panel-plugin/main.c:148
 #, c-format
-msgid "Could not run \"%s\""
-msgstr "無法執行「%s」"
+msgid "Last run at %s"
+msgstr "最後執行於 %s"
 
-#: panel-plugin/main.c:980
+#: panel-plugin/main.c:153
+#, c-format
+msgid "Runs every %.9g s"
+msgstr "每%.9g秒執行"
+
+#: panel-plugin/main.c:155
+msgid "No automatic updates"
+msgstr "無自動更新"
+
+#: panel-plugin/main.c:204
+msgid "No command"
+msgstr "無命令"
+
+#: panel-plugin/main.c:206
+msgid "Error"
+msgstr "錯誤"
+
+#: panel-plugin/main.c:722
 msgid ""
-"Cyclically spawns a script/program, captures its output and displays the "
-"resulting string in the panel"
-msgstr "週期性大量重製指令稿/程式，並在面板捕捉其輸出並顯示結果字串。"
+"Cyclically spawns a script/program, captures its output, and displays it in "
+"the panel"
+msgstr "以循環方式執行命令稿／程式，擷取其輸出內容，並在面板中顯示"
 
-#: panel-plugin/main.c:1000
+#: panel-plugin/main.c:742
 msgid "Font Selection"
 msgstr "字型選取"
 
-#: panel-plugin/main.c:1037
+#: panel-plugin/main.c:779
 msgid "File Selection"
 msgstr "檔案選取"
 
-#: panel-plugin/main.c:1039
+#: panel-plugin/main.c:781
 msgid "_Cancel"
 msgstr "取消(_C)"
 
-#: panel-plugin/main.c:1040
+#: panel-plugin/main.c:782
 msgid "_Open"
 msgstr "開啟(_O)"
 
-#: panel-plugin/main.c:1079
+#: panel-plugin/main.c:824
 #, c-format
 msgid "Unable to open the following url: %s"
 msgstr "無法開啟以下 URL：%s"
 
-#: panel-plugin/main.c:1151 panel-plugin/genmon.desktop.in:5
+#: panel-plugin/main.c:899 panel-plugin/genmon.desktop.in:5
 msgid "Generic Monitor"
 msgstr "通用監視器"
 
-#: panel-plugin/main.c:1154
+#: panel-plugin/main.c:902
 msgid "_Help"
 msgstr "說明(_H)"
 
-#: panel-plugin/main.c:1155
+#: panel-plugin/main.c:903
 msgid "Save"
 msgstr "儲存"
 
-#: panel-plugin/main.c:1164
+#: panel-plugin/main.c:912
 msgid "Configuration"
 msgstr "組態"
 
-#: panel-plugin/main.c:1400
+#: panel-plugin/main.c:1082
+msgid "No command set"
+msgstr "未設定命令"
+
+#: panel-plugin/main.c:1151
 msgid "Update Now"
 msgstr "立刻更新"
+
+#: panel-plugin/slots.c:69
+#, c-format
+msgid "Could not run \"%s\""
+msgstr "無法執行「%s」"
 
 #: panel-plugin/genmon.desktop.in:6
 msgid "Show output of a command."
