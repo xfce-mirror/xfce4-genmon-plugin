@@ -22,27 +22,27 @@ msgstr ""
 #: panel-plugin/cmdspawn.c:101
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
-msgstr ""
+msgstr "Nepavyko vykdyti vyksnio „%s“ (%s)"
 
 #: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
 #, c-format
 msgid "Failed to create pipe for communicating with child process (%s)"
-msgstr ""
+msgstr "Nepavyko sukurti bendravimui su vyksniu skirto kanalo (%s)"
 
 #: panel-plugin/cmdspawn.c:218
 #, c-format
 msgid "Failed to fork (%s)"
-msgstr ""
+msgstr "Nepavyko sukurti atšakos (%s)"
 
 #: panel-plugin/cmdspawn.c:277
 #, c-format
 msgid "Failed to read from child pipe (%s)"
-msgstr ""
+msgstr "Nepavyko perskaityti iš žemesniojo kanalo (%s)"
 
 #: panel-plugin/cmdspawn.c:304
 #, c-format
 msgid "Unexpected error in waitpid() (%s)"
-msgstr ""
+msgstr "Netikėta klaida, esanti waitpid() (%s)"
 
 #: panel-plugin/cmdspawn.c:345
 #, c-format
@@ -90,7 +90,7 @@ msgid ""
 "Period has been set to 0 and will not automatically refresh. To refresh, you"
 " must select the 'Update Now' menu option or issue a refresh remote event. "
 "Please refer to the documentation."
-msgstr ""
+msgstr "Laikotarpis nustatytas į 0, o automatinio atnaujinimo nebus. Norėdami atnaujinti, privalote meniu pasirinkti parametrą „Atnaujinti dabar“ arba išleisti nuotolinio įvykio atnaujinimą. Kreipkitės į dokumentaciją."
 
 #: panel-plugin/config_gui.c:121
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
@@ -114,25 +114,25 @@ msgstr "Paspauskite, norėdami keisti šriftą..."
 
 #: panel-plugin/main.c:145 panel-plugin/main.c:208
 msgid "No output"
-msgstr ""
+msgstr "Nėra išvesties"
 
 #: panel-plugin/main.c:148
 #, c-format
 msgid "Last run at %s"
-msgstr ""
+msgstr "Paskutinis paleidimas %s"
 
 #: panel-plugin/main.c:153
 #, c-format
 msgid "Runs every %.9g s"
-msgstr ""
+msgstr "Paleidžiama kas %.9g sek."
 
 #: panel-plugin/main.c:155
 msgid "No automatic updates"
-msgstr ""
+msgstr "Nėra automatinių atnaujinimų"
 
 #: panel-plugin/main.c:204
 msgid "No command"
-msgstr ""
+msgstr "Nėra komandos"
 
 #: panel-plugin/main.c:206
 msgid "Error"
@@ -142,7 +142,7 @@ msgstr "Klaida"
 msgid ""
 "Cyclically spawns a script/program, captures its output, and displays it in "
 "the panel"
-msgstr ""
+msgstr "Periodiškai vykdo scenarijų/programą, paima jos išvestį ir rodo ją skydelyje"
 
 #: panel-plugin/main.c:742
 msgid "Font Selection"
@@ -183,7 +183,7 @@ msgstr "Konfigūracija"
 
 #: panel-plugin/main.c:1082
 msgid "No command set"
-msgstr ""
+msgstr "Nėra nustatyta komanda"
 
 #: panel-plugin/main.c:1151
 msgid "Update Now"
