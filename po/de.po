@@ -23,27 +23,27 @@ msgstr ""
 #: panel-plugin/cmdspawn.c:101
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
-msgstr ""
+msgstr "Die Ausführung des untergeordneten Prozesses ist fehlgeschlagen \"%s\" (%s)"
 
 #: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
 #, c-format
 msgid "Failed to create pipe for communicating with child process (%s)"
-msgstr ""
+msgstr "Die Erstellung einer Verbindung für die Kommunikation mit dem untergeordneten Prozess ist fehlgeschlagen (%s)"
 
 #: panel-plugin/cmdspawn.c:218
 #, c-format
 msgid "Failed to fork (%s)"
-msgstr ""
+msgstr "Fork fehlgeschlagen (%s)"
 
 #: panel-plugin/cmdspawn.c:277
 #, c-format
 msgid "Failed to read from child pipe (%s)"
-msgstr ""
+msgstr "Das Lesen aus der untergeordneten Verbindung ist fehlgeschlagen (%s)"
 
 #: panel-plugin/cmdspawn.c:304
 #, c-format
 msgid "Unexpected error in waitpid() (%s)"
-msgstr ""
+msgstr "Unerwarteter Fehler in \"waitpid()\" (%s)"
 
 #: panel-plugin/cmdspawn.c:345
 #, c-format
@@ -91,7 +91,7 @@ msgid ""
 "Period has been set to 0 and will not automatically refresh. To refresh, you"
 " must select the 'Update Now' menu option or issue a refresh remote event. "
 "Please refer to the documentation."
-msgstr ""
+msgstr "Die Zeitspanne wurde auf 0 gesetzt und wird nicht automatisch aktualisiert. Um eine Aktualisierung durchzuführen, müssen Sie die Menüoption \"Jetzt aktualisieren\" auswählen oder ein Remote-Ereignis zur Aktualisierung auslösen. Weitere Informationen finden Sie in der Dokumentation."
 
 #: panel-plugin/config_gui.c:121
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
@@ -115,25 +115,25 @@ msgstr "Drücken, um die Schriftart zu ändern..."
 
 #: panel-plugin/main.c:145 panel-plugin/main.c:208
 msgid "No output"
-msgstr ""
+msgstr "Keine Ausgabe"
 
 #: panel-plugin/main.c:148
 #, c-format
 msgid "Last run at %s"
-msgstr ""
+msgstr "Letzter Lauf am %s"
 
 #: panel-plugin/main.c:153
 #, c-format
 msgid "Runs every %.9g s"
-msgstr ""
+msgstr "Läuft jede %.9g s"
 
 #: panel-plugin/main.c:155
 msgid "No automatic updates"
-msgstr ""
+msgstr "Keine automatischen Updates"
 
 #: panel-plugin/main.c:204
 msgid "No command"
-msgstr ""
+msgstr "Kein Befehl"
 
 #: panel-plugin/main.c:206
 msgid "Error"
@@ -143,7 +143,7 @@ msgstr "Fehler"
 msgid ""
 "Cyclically spawns a script/program, captures its output, and displays it in "
 "the panel"
-msgstr ""
+msgstr "Startet zyklisch ein Skript/Programm, erfasst dessen Ausgabe und zeigt sie in der Leiste an"
 
 #: panel-plugin/main.c:742
 msgid "Font Selection"
@@ -184,7 +184,7 @@ msgstr "Einstellungen"
 
 #: panel-plugin/main.c:1082
 msgid "No command set"
-msgstr ""
+msgstr "Keine Befehlskonfiguration"
 
 #: panel-plugin/main.c:1151
 msgid "Update Now"
