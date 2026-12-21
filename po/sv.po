@@ -24,27 +24,27 @@ msgstr ""
 #: panel-plugin/cmdspawn.c:101
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
-msgstr ""
+msgstr "Misslyckades med att köra underprocess \"%s\" (%s)"
 
 #: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
 #, c-format
 msgid "Failed to create pipe for communicating with child process (%s)"
-msgstr ""
+msgstr "Misslyckades med att skapa rör för kommunikation med underprocess (%s)"
 
 #: panel-plugin/cmdspawn.c:218
 #, c-format
 msgid "Failed to fork (%s)"
-msgstr ""
+msgstr "Misslyckades med att grena (%s)"
 
 #: panel-plugin/cmdspawn.c:277
 #, c-format
 msgid "Failed to read from child pipe (%s)"
-msgstr ""
+msgstr "Misslyckades att läsa från barn-pipe (%s)"
 
 #: panel-plugin/cmdspawn.c:304
 #, c-format
 msgid "Unexpected error in waitpid() (%s)"
-msgstr ""
+msgstr "Oväntat fel i waitpid() (%s)"
 
 #: panel-plugin/cmdspawn.c:345
 #, c-format
@@ -92,7 +92,7 @@ msgid ""
 "Period has been set to 0 and will not automatically refresh. To refresh, you"
 " must select the 'Update Now' menu option or issue a refresh remote event. "
 "Please refer to the documentation."
-msgstr ""
+msgstr "Perioden har satts till 0 och uppdateras inte automatiskt. För att uppdatera måste du välja menyalternativet ”Uppdatera nu” eller skicka en fjärrhändelse för uppdatering. Se dokumentationen."
 
 #: panel-plugin/config_gui.c:121
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
@@ -116,25 +116,25 @@ msgstr "Tryck för att byta typsnitt..."
 
 #: panel-plugin/main.c:145 panel-plugin/main.c:208
 msgid "No output"
-msgstr ""
+msgstr "Ingen utdata"
 
 #: panel-plugin/main.c:148
 #, c-format
 msgid "Last run at %s"
-msgstr ""
+msgstr "Senaste körningen vid %s"
 
 #: panel-plugin/main.c:153
 #, c-format
 msgid "Runs every %.9g s"
-msgstr ""
+msgstr "Körs varje %.9g s"
 
 #: panel-plugin/main.c:155
 msgid "No automatic updates"
-msgstr ""
+msgstr "Inga automatiska uppdateringar"
 
 #: panel-plugin/main.c:204
 msgid "No command"
-msgstr ""
+msgstr "Inget kommando"
 
 #: panel-plugin/main.c:206
 msgid "Error"
@@ -144,7 +144,7 @@ msgstr "Fel"
 msgid ""
 "Cyclically spawns a script/program, captures its output, and displays it in "
 "the panel"
-msgstr ""
+msgstr "Startar cykliskt ett skript/program, fångar upp dess utdata och visar det i panelen"
 
 #: panel-plugin/main.c:742
 msgid "Font Selection"
@@ -185,7 +185,7 @@ msgstr "Konfiguration"
 
 #: panel-plugin/main.c:1082
 msgid "No command set"
-msgstr ""
+msgstr "Inget kommando angivet"
 
 #: panel-plugin/main.c:1151
 msgid "Update Now"
