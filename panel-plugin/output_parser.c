@@ -74,7 +74,7 @@ is_blank (const gchar *s)
    click commands within a sequence of similar elements */
 {
     for (; *s; s++)
-        if (!isspace ((unsigned char) *s))
+        if (!g_ascii_isspace ((unsigned char) *s))
             return FALSE;
     return TRUE;
 }
