@@ -1,3 +1,92 @@
+4.3.1 (2026-12-23)
+=====
+- gobject-linter: Fix use_g_ascii_functions
+- Rename po/POTFILES.in to po/POTFILES
+- Merge branch xfce4-genmon-plugin:master into master
+- scripts: Add genmon-music, a music player controller using playerctl.
+- Scripts: Update weather script
+- Add config variable to handle whether '+' and '-0' are displayed on 
+panel
+- Documentation edits
+- clang-format fixes
+- Add a yahtzee script that demonstrates mutiple repeating elements
+- Update README
+- Clean up comment formatting
+- Close the settings dialog and menu before running the command
+- Schedule the next run only after the previous one has completed
+- Be more intuitive with panel message when nothing to display.
+- clang-format fixes
+- Remove gcc-analyzer false positives
+- cmdspawn: fix errors and fd-leak warnings
+- Fix built-in scripts
+- Update content in About dialog
+- Refactor: Allow empty click commands to skip an element in a sequence.
+- Merge branch xfce4-genmon-plugin:master into master
+- Add warning popup if period is set to 0. Also fix file name error.
+- Refactor: Replace <click> with <imgclick> in scripts.
+- Refactor: Deprecate (but still support) <click>, but promote 
+<imgclick>
+- Refactr: Update documentation
+- Refactor: Add barclick functionality
+- Refactor: Implement new widget layout code
+- Refactor: Start using the new output parser (no change in widget 
+layout yet)
+- Refactor: Tests - add a HOWTO and parse-dump tool
+- Refactor: Tests - fix assertions in build releases
+- Revert "Refactor: Tests - keep assertoins enabled in release builds"
+- Refactor: Tests - keep assertoins enabled in release builds
+- Refactor: Introduce a new element parser (not used yet) and a base 
+test suite.
+- Report non-executable command as a spawn error
+- Expose command failures through CSS
+- Report last run in default tooltip
+- Expose command execution status
+- Round the update period to the millisecond to make it accurate
+- Display 'error' instead of 'XXX' when command fails or prints nothing
+- Clean up properties dialog
+- Escape special characters in tooltip
+- Optimize CSS provider logic and code
+- Fix memory leaks
+- cmdspawn fixes
+- Revert "cmdspawn fixes"
+- cmdspawn fixes
+- Use xfce_panel_gtk_show_about_dialog if available
+- Add .git-blame-ignore-revs to ignore clang reformat
+- Reformat source files with clang-format
+- Add configuration for clang-format
+- Render output immediately - don't wait for child processes. Fixes #33.
+- Double the length of the Command entry field to allow for longer 
+in-line scripts. Fixes #5.
+- Add ability to disable cyclic timer
+- Process '&' in both the text and tooltip elements to allow it pass 
+through
+- Remove disktemp script
+- scan-build: Fix unix.Malloc
+- gcc-analyzer: Fix -Wanalyzer-use-of-uninitialized-value
+- gobject-linter: Fix use_clear_functions
+- gobject-linter: Fix signal_canonical_name
+- gobject-linter: Fix strcmp_explicit_comparison
+- Do not compare gboolean to TRUE or FALSE
+- build: Bump min required versions
+- I18n: Update po/LINGUAS list
+- I18n: Update po/LINGUAS list
+- I18n: Update po/LINGUAS list
+- build: Fix typo in optimization level
+- README.md: Add uninstall info
+- Stop using xfce_panel_plugin_(block|unblock)_menu
+- Remove autotools build
+- Translation Updates:
+  Albanian, Arabic, Armenian (Armenia), Basque, Belarusian, Bulgarian,
+  Catalan, Chinese (China), Chinese (Taiwan), Croatian, Czech, Danish,
+  Dutch, Eastern Armenian, English (Australia), English (Canada),
+  English (United Kingdom), Estonian, Finnish, French, Galician,
+  Georgian, German, Greek, Hebrew, Hungarian, Icelandic, Indonesian,
+  Interlingue, Italian, Japanese, Kazakh, Korean, Lao, Latvian,
+  Lithuanian, Malay, Norwegian Bokmål, Occitan (post 1500), Polish,
+  Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Slovak,
+  Slovenian, Spanish, Swedish, Thai, Turkish, Ukrainian, Uyghur,
+  Vietnamese
+
 4.3.0 (2025-05-20)
 =====
 Meson has been added as a build system in this release, and the
