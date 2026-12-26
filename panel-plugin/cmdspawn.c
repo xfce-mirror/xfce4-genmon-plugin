@@ -21,17 +21,6 @@
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-/* Posix-compliance to make sure that only the calling thread is
-   duplicated, not the whole process (e.g Solaris) */
-
-#ifndef _POSIX_C_SOURCE
-#define _POSIX_C_SOURCE 199506L
-#endif
-
-#ifndef _XOPEN_SOURCE
-#define _XOPEN_SOURCE 500
-#endif
-
 #include "cmdspawn.h"
 
 #include <errno.h>
