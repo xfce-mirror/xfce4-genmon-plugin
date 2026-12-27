@@ -821,7 +821,7 @@ genmon_dialog_response (GtkWidget *dlg, int response, genmon_t *genmon)
                                              NULL);
 #endif
         if (G_UNLIKELY (!result))
-            g_warning (_("Unable to open the following url: %s"), "https://docs.xfce.org/panel-plugins/xfce4-genmon-plugin");
+            g_warning ("Unable to open the following url: %s", "https://docs.xfce.org/panel-plugins/xfce4-genmon-plugin");
 
         return;
     }
