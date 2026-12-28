@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Xfce Panel Plugins\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2026-12-14 01:00+0100\n"
+"POT-Creation-Date: 2026-12-28 01:00+0100\n"
 "PO-Revision-Date: 2013-07-03 19:01+0000\n"
 "Last-Translator: Warut Bunprasert <warut.b@disroot.org>, 2026\n"
 "Language-Team: Thai (http://app.transifex.com/xfce/xfce-panel-plugins/language/th/)\n"
@@ -19,37 +19,37 @@ msgstr ""
 "Language: th\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: panel-plugin/cmdspawn.c:101
+#: panel-plugin/cmdspawn.c:90
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
 msgstr "เรียกทำงานโพรเซสลูก \"%s\" ไม่สำเร็จ (%s)"
 
-#: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
+#: panel-plugin/cmdspawn.c:168 panel-plugin/cmdspawn.c:196
 #, c-format
 msgid "Failed to create pipe for communicating with child process (%s)"
 msgstr "สร้างไปป์สำหรับสื่อสารกับโพรเซสลูกไม่สำเร็จ (%s)"
 
-#: panel-plugin/cmdspawn.c:218
+#: panel-plugin/cmdspawn.c:207
 #, c-format
 msgid "Failed to fork (%s)"
 msgstr "fork ไม่สำเร็จ (%s)"
 
-#: panel-plugin/cmdspawn.c:277
+#: panel-plugin/cmdspawn.c:266
 #, c-format
 msgid "Failed to read from child pipe (%s)"
 msgstr "อ่านจากไปป์ของโพรเซสลูกไม่สำเร็จ (%s)"
 
-#: panel-plugin/cmdspawn.c:304
+#: panel-plugin/cmdspawn.c:293
 #, c-format
 msgid "Unexpected error in waitpid() (%s)"
 msgstr "เกิดข้อผิดพลาดที่ไม่คาดคิดใน waitpid() (%s)"
 
-#: panel-plugin/cmdspawn.c:345
+#: panel-plugin/cmdspawn.c:334
 #, c-format
 msgid "Error in command \"%s\""
 msgstr "เกิดข้อผิดพลาดในคำสั่ง \"%s\""
 
-#: panel-plugin/cmdspawn.c:347 panel-plugin/slots.c:70
+#: panel-plugin/cmdspawn.c:336 panel-plugin/slots.c:70
 msgid "Xfce Panel"
 msgstr "พาเนล Xfce"
 
@@ -159,11 +159,6 @@ msgstr "_ยกเลิก"
 #: panel-plugin/main.c:782
 msgid "_Open"
 msgstr "_เปิด"
-
-#: panel-plugin/main.c:824
-#, c-format
-msgid "Unable to open the following url: %s"
-msgstr "ไม่สามารถเปิด URL: %s"
 
 #: panel-plugin/main.c:899 panel-plugin/genmon.desktop.in:5
 msgid "Generic Monitor"
