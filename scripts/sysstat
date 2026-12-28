@@ -48,7 +48,8 @@ memory () {
 			     "$(sysctl -n vm.stats.vm.v_free_count) $(sysctl -n vm.stats.vm.v_inactive_count)" |
 				awk '{ print int($1 / 1024), int(($3 + $4) * $2 / 1024) }' ;;
 		*)
-			total=$(sysctl -n hw.physmem64 2>/dev/null || sysctl -n hw.physmem)
+            total=$(sysctl -n hw.physmem64 2>/dev/null)
+            [ -n "$total" ] || total=$(sysctl -n hw.physmem)
 			vmstat -s | awk -v total="$total" '
 				/bytes per page/ { ps = $1 } / pages free$/ { f = $1 } / pages inactive$/ { i = $1 }
 				END { print int(total / 1024), int((f + i) * ps / 1024) }' ;;
@@ -110,34 +111,3 @@ $(esc "$TOPMEM")
 $(esc "$TOPHD")</tt></tool>"
 
 exit 0
-
-
-
-
-
-
-
-
---- a/scripts/sysstat
-+++ b/scripts/sysstat
-@@ -55,11 +55,16 @@
- 	esac
- }
- 
--# Format tooltip output for processes
-+# Format tooltip output for processes: the NUMPROC processes using the most
-+# of $1 (pcpu or pmem), as "  5.7<tab>command".
-+# FreeBSD's kernel "idle" process holds one thread per core and soaks up all
-+# unused CPU time (about 100% per idle core), so it is left out.
- top_procs () {
--	LC_ALL=C ps -A -o "$1=" -o comm= | sort -rn | head -n "$NUMPROC" |
--		LC_ALL=C awk '{ v = $1; sub(/^[ \t]*[^ \t]+[ \t]+/, "")
--		                printf "%5.1f\t%s\n", v, $0 }'
-+	LC_ALL=C ps -A -o "$1=" -o comm= |
-+		LC_ALL=C awk -v os="$os" '{ v = $1; sub(/^[ \t]*[^ \t]+[ \t]+/, "") }
-+		    os == "FreeBSD" && $0 == "idle" { next }
-+		    { printf "%5.1f\t%s\n", v, $0 }' |
-+		sort -rn | head -n "$NUMPROC"
- }
- 
- # get CPU info: usage over one second
