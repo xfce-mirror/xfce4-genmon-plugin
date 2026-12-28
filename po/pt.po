@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Xfce Panel Plugins\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2026-12-14 01:00+0100\n"
+"POT-Creation-Date: 2026-12-28 01:00+0100\n"
 "PO-Revision-Date: 2013-07-03 19:01+0000\n"
 "Last-Translator: Hugo Carvalho <hugokarvalho@hotmail.com>, 2019-2021,2026\n"
 "Language-Team: Portuguese (http://app.transifex.com/xfce/xfce-panel-plugins/language/pt/)\n"
@@ -21,37 +21,37 @@ msgstr ""
 "Language: pt\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
-#: panel-plugin/cmdspawn.c:101
+#: panel-plugin/cmdspawn.c:90
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
 msgstr "Falha na execução do processo dependente “%s” (%s)"
 
-#: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
+#: panel-plugin/cmdspawn.c:168 panel-plugin/cmdspawn.c:196
 #, c-format
 msgid "Failed to create pipe for communicating with child process (%s)"
 msgstr "Falha ao criar o canal para comunicação com o processo dependente (%s)"
 
-#: panel-plugin/cmdspawn.c:218
+#: panel-plugin/cmdspawn.c:207
 #, c-format
 msgid "Failed to fork (%s)"
 msgstr "Falha ao bifurcar (%s) "
 
-#: panel-plugin/cmdspawn.c:277
+#: panel-plugin/cmdspawn.c:266
 #, c-format
 msgid "Failed to read from child pipe (%s)"
 msgstr "Falha ao ler do canal dependente (%s)"
 
-#: panel-plugin/cmdspawn.c:304
+#: panel-plugin/cmdspawn.c:293
 #, c-format
 msgid "Unexpected error in waitpid() (%s)"
 msgstr "Erro inesperado no waitpid() (%s)"
 
-#: panel-plugin/cmdspawn.c:345
+#: panel-plugin/cmdspawn.c:334
 #, c-format
 msgid "Error in command \"%s\""
 msgstr "Erro no comando \"%s\""
 
-#: panel-plugin/cmdspawn.c:347 panel-plugin/slots.c:70
+#: panel-plugin/cmdspawn.c:336 panel-plugin/slots.c:70
 msgid "Xfce Panel"
 msgstr "Painel Xfce"
 
@@ -161,11 +161,6 @@ msgstr "_Cancelar"
 #: panel-plugin/main.c:782
 msgid "_Open"
 msgstr "_Abrir"
-
-#: panel-plugin/main.c:824
-#, c-format
-msgid "Unable to open the following url: %s"
-msgstr "Não foi possível abrir o seguinte URL: %s"
 
 #: panel-plugin/main.c:899 panel-plugin/genmon.desktop.in:5
 msgid "Generic Monitor"
