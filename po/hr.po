@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Xfce Panel Plugins\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2026-12-14 01:00+0100\n"
+"POT-Creation-Date: 2026-12-28 01:00+0100\n"
 "PO-Revision-Date: 2013-07-03 19:01+0000\n"
 "Last-Translator: Ivica  Kolić <ikoli@yahoo.com>, 2013,2021\n"
 "Language-Team: Croatian (http://app.transifex.com/xfce/xfce-panel-plugins/language/hr/)\n"
@@ -22,37 +22,37 @@ msgstr ""
 "Language: hr\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-#: panel-plugin/cmdspawn.c:101
+#: panel-plugin/cmdspawn.c:90
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
 msgstr ""
 
-#: panel-plugin/cmdspawn.c:179 panel-plugin/cmdspawn.c:207
+#: panel-plugin/cmdspawn.c:168 panel-plugin/cmdspawn.c:196
 #, c-format
 msgid "Failed to create pipe for communicating with child process (%s)"
 msgstr ""
 
-#: panel-plugin/cmdspawn.c:218
+#: panel-plugin/cmdspawn.c:207
 #, c-format
 msgid "Failed to fork (%s)"
 msgstr ""
 
-#: panel-plugin/cmdspawn.c:277
+#: panel-plugin/cmdspawn.c:266
 #, c-format
 msgid "Failed to read from child pipe (%s)"
 msgstr ""
 
-#: panel-plugin/cmdspawn.c:304
+#: panel-plugin/cmdspawn.c:293
 #, c-format
 msgid "Unexpected error in waitpid() (%s)"
 msgstr ""
 
-#: panel-plugin/cmdspawn.c:345
+#: panel-plugin/cmdspawn.c:334
 #, c-format
 msgid "Error in command \"%s\""
 msgstr "Greška u naredbi \"%s\""
 
-#: panel-plugin/cmdspawn.c:347 panel-plugin/slots.c:70
+#: panel-plugin/cmdspawn.c:336 panel-plugin/slots.c:70
 msgid "Xfce Panel"
 msgstr "Xfce ploča"
 
@@ -162,11 +162,6 @@ msgstr "_Otkaži"
 #: panel-plugin/main.c:782
 msgid "_Open"
 msgstr "_Otvori"
-
-#: panel-plugin/main.c:824
-#, c-format
-msgid "Unable to open the following url: %s"
-msgstr "Nije moguće otvoriti slijedeći url: %s"
 
 #: panel-plugin/main.c:899 panel-plugin/genmon.desktop.in:5
 msgid "Generic Monitor"
