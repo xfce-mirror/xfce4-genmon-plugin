@@ -91,7 +91,7 @@ msgid ""
 "Period has been set to 0 and will not automatically refresh. To refresh, you"
 " must select the 'Update Now' menu option or issue a refresh remote event. "
 "Please refer to the documentation."
-msgstr "Periods ir iestatīts uz 0, tāpēc automātiska atsvaidzināšana nenotiks. Lai atsvaidzinātu, izvēlnē izvēlieties „Atjaunināt tagad” vai nosūtiet attālinātu atsvaidzināšanas notikumu. Skatiet dokumentāciju."
+msgstr "Periods ir iestatīts uz 0, tāpēc automātiska atsvaidzināšana nenotiks. Lai atsvaidzinātu, izvēlnē izvēlieties „Atjaunināt tagad” vai nosūtiet attālu atsvaidzināšanas notikumu. Skatiet dokumentāciju."
 
 #: panel-plugin/config_gui.c:121
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
