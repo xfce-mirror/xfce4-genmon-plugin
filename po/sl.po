@@ -23,7 +23,7 @@ msgstr ""
 #: panel-plugin/cmdspawn.c:90
 #, c-format
 msgid "Failed to execute child process \"%s\" (%s)"
-msgstr ""
+msgstr "Izvedba podrejenega procesa \"%s\" ni uspela (%s)"
 
 #: panel-plugin/cmdspawn.c:168 panel-plugin/cmdspawn.c:196
 #, c-format
@@ -91,11 +91,11 @@ msgid ""
 "Period has been set to 0 and will not automatically refresh. To refresh, you"
 " must select the 'Update Now' menu option or issue a refresh remote event. "
 "Please refer to the documentation."
-msgstr ""
+msgstr "Perioda je nastavljena na 0 in se ne bo samodejno osvežila. Za osvežitev morate izbrati možnost menija \"Osveži zdaj\" ali sprožiti dogodek za osvežitev na daljavo. Oglejte si dokumentacijo."
 
 #: panel-plugin/config_gui.c:121
 msgid "Interval between 2 consecutive spawns. Set to 0.00 for no cycling"
-msgstr ""
+msgstr "Časovni presledek med dvema zaporednima pojavoma. Nastavite na 0,00, če ne želite menjave"
 
 #: panel-plugin/config_gui.c:127
 msgid "Tick to force plugin to use only one row"
@@ -115,25 +115,25 @@ msgstr "Pritisnite za spremembo pisave ..."
 
 #: panel-plugin/main.c:145 panel-plugin/main.c:208
 msgid "No output"
-msgstr ""
+msgstr "Brez izhoda"
 
 #: panel-plugin/main.c:148
 #, c-format
 msgid "Last run at %s"
-msgstr ""
+msgstr "Nazadnje zagnano ob %s"
 
 #: panel-plugin/main.c:153
 #, c-format
 msgid "Runs every %.9g s"
-msgstr ""
+msgstr "Izvede se vsakih %.9g s"
 
 #: panel-plugin/main.c:155
 msgid "No automatic updates"
-msgstr ""
+msgstr "Brez samodejnega osveževanja"
 
 #: panel-plugin/main.c:204
 msgid "No command"
-msgstr ""
+msgstr "Ni ukaza"
 
 #: panel-plugin/main.c:206
 msgid "Error"
@@ -143,7 +143,7 @@ msgstr "Napaka"
 msgid ""
 "Cyclically spawns a script/program, captures its output, and displays it in "
 "the panel"
-msgstr ""
+msgstr "Ciklično zažene skript/program, zajame njegov izhod in ga prikaže na panoju"
 
 #: panel-plugin/main.c:742
 msgid "Font Selection"
@@ -179,11 +179,11 @@ msgstr "Nastavitve"
 
 #: panel-plugin/main.c:1082
 msgid "No command set"
-msgstr ""
+msgstr "Ukaz ni nastavljen"
 
 #: panel-plugin/main.c:1151
 msgid "Update Now"
-msgstr "Posodobi zdaj"
+msgstr "Osveži zdaj"
 
 #: panel-plugin/slots.c:69
 #, c-format
