@@ -7,7 +7,6 @@ scripts = [
   'monBat',
   'monCores',
   'monCPU',
-  'monUSB',
   'monWIFI',
   'sysstat',
   'weather',
