@@ -2,7 +2,6 @@ scripts = [
   'datetime',
   'dkspuse',
   'genmon-music',
-  'gmail',
   'migrate_to_xfconf.sh',
   'monBandwidth',
   'monBat',
@@ -14,15 +13,6 @@ scripts = [
   'weather',
   'yahtzee',
 ]
-
-scripts += configure_file(
-  configuration: configuration_data({
-    'OPEN_CMD': open_cmd,
-  }),
-  input: 'googcal.in',
-  output: 'googcal',
-  install: false,
-)
 
 scripts_dir = get_option('prefix') / get_option('datadir') / 'xfce4' / 'genmon' / 'scripts'
 
