@@ -1,17 +1,35 @@
-#!/bin/bash
+#!/bin/sh
+# genmon CPU temperature and frequency monitor for Linux, FreeBSD and OpenBSD
+# Note: for more accurate readings on FreeBSD, load the following cpu sensor
+#   drivers (intel=coretemp, amd=amdtemp)
+# Note: OpenBSD may use a different sensor name
 
-# An example script for the genmon plugin displaying information on the CPU
+case $(uname) in
+Linux)
+	name=$(grep -lE 'coretemp|k10temp|cpu_thermal' /sys/class/hwmon/hwmon*/name | head -n 1)
+	temp=$(awk '{ print int($1 / 1000) }' "${name%name}temp1_input")
+	mhz=$(awk '{ print int($1 / 1000) }' /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq)
+	;;
+FreeBSD)
+	# CPU sensor if coretemp/amdtemp is loaded, otherwise ACPI
+	temp=$(sysctl -n dev.cpu.0.temperature hw.acpi.thermal.tz0.temperature | head -n 1)
+	mhz=$(sysctl -n dev.cpu.0.freq)
+	;;
+OpenBSD)
+    # the sensor name may need to be changed
+	temp=$(sysctl -n hw.sensors.cpu0.temp0)
+	mhz=$(sysctl -n hw.cpuspeed)
+	;;
+esac 2>/dev/null
 
-echo "<img>/usr/local/share/icons/Tango/16x16/apps/utilities-system-monitor.png</img>"
+temp=${temp%%.*}	# drop decimals and units
 
-declare -i cpuFreq
-cpuFreq=$(cat /proc/cpuinfo | grep "cpu MHz" | sed 's/\ \ */ /g' | cut -f3 -d" " | cut -f1 -d".")
-
-if [ $cpuFreq -ge 1000 ]
-then
-  cpu=$(echo $cpuFreq | cut -c1).$(echo $cpuFreq | cut -c2)GHz
+if [ "${mhz:-0}" -ge 1000 ]; then
+	freq=$((mhz / 1000)).$((mhz % 1000 / 100))GHz
 else
-  cpu=${cpuFreq}MHz
+	freq=${mhz:--}MHz
 fi
-echo "<txt>"$(cat /proc/acpi/thermal_zone/THM/temperature | sed 's/\ \ */ /g' | cut -f2 -d" ")"°C</txt>"
-echo "<tool>Freq: "$cpu"</tool>"
+
+echo "<icon>utilities-system-monitor</icon>"
+echo "<txt>${temp:--}°C</txt>"
+echo "<tool>Freq: $freq</tool>"
